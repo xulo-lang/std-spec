@@ -19,8 +19,11 @@ hand-maintained copy.
 
 A pilot over `std::math`, `std::json`, and `std::hint` validates the schema.
 Acceptance requires the full manifest for all thirteen modules' constants and
-functions. Type members (`RegExp`, `Server`, `Command`, …) remain in their
-chapters and are added by a later change; the manifest does not claim them.
+functions. Host module capabilities are recorded at the module level
+(`std::os` `["os", "fs"]`, `std::http` `["net"]` with optional `clock`); the
+pure `std::math` random members carry a member-level `entropy` gate. Type
+members (`RegExp`, `Server`, `Command`, …) remain in their chapters and are
+added by a later change; the manifest does not claim them.
 
 ## Motivation
 

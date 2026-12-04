@@ -45,30 +45,48 @@ kind = "fn"
 generics = ["T"]
 params = ["T"]
 ret = "T"
+
+[[module]]
+name = "os"
+profile = "host"
+capabilities = ["os", "fs"]
+
+[[module]]
+name = "http"
+profile = "host"
+capabilities = ["net"]
+optional_capabilities = ["clock"]
 ```
 
 | Field | Meaning |
 |-------|---------|
 | `module.name` | the module segment, e.g. `math` |
 | `module.profile` | `pure` or `host`, matching `modules/README.md` § 1.1 |
+| `module.capabilities` | a host module's required capabilities, e.g. `["os", "fs"]` |
+| `module.optional_capabilities` | a host module's optional capabilities, e.g. `http`'s `clock` |
 | `member.name` | the member name |
 | `member.kind` | `const` or `fn` |
 | `member.type` | a constant's type |
 | `member.params` | a function's parameter types, in order |
 | `member.ret` | a function's return type |
 | `member.optional_tail` | how many trailing parameters may be omitted (default 0) |
-| `member.capability` | a member-level capability, e.g. `entropy` |
+| `member.capability` | a member-level capability inside a pure module, e.g. `entropy` |
 | `member.generics` | type variables the member introduces, e.g. `["T"]` |
 
-`module.profile` stays `pure` for `std::math`; the two random members carry
-`capability = "entropy"` rather than a different profile.
+Host modules are gated as wholes (`modules/README.md` § 1.1), so their
+capabilities live on the module: `std::time` is `["clock"]`, `std::fs`
+`["fs"]`, `std::io` `["io"]`, `std::net` `["net"]`, `std::http` `["net"]` with
+optional `["clock"]`, `std::os` `["os", "fs"]`, and `std::process`
+`["process"]`. `member.capability` is only for a pure module with a gated
+member: `std::math` stays `pure`, and `random`/`random_int` carry
+`capability = "entropy"`.
 
 ## Type vocabulary
 
 `type`, `params`, and `ret` use the signature notation of `README.md` § 3.4:
 
 - base: `bool`, `string`, `int`, `float`, `number`, `u64`, `unit`, `never`,
-  `any`, `unknown`;
+  `any`, `unknown`, `Error`;
 - nullable: `T?`;
 - generic: `List<T>`, `Result<T, E>`, `Task<T>`;
 - type variables: a single uppercase letter (`T`, `U`) listed in
@@ -77,9 +95,8 @@ ret = "T"
   version.
 
 `black_box` is `generics = ["T"]`, `params = ["T"]`, `ret = "T"`. `spin_loop`
-is `params = []`, `ret = "unit"`. `never` is reserved for `std::process` and
-other future members; it is part of the vocabulary but not used by the current
-pilot.
+is `params = []`, `ret = "unit"`. `never` is used by `std::process::exit`; it
+is part of the vocabulary.
 
 ## Optional parameters
 
@@ -93,12 +110,15 @@ params = ["any", "number?"]
 optional_tail = 1
 ```
 
-The manifest does not carry the literal default. Non-null defaults
-(`from_parts`'s `0`, the timeout `-1`) are not expressible yet and are out of
-the first version; a later `default` field covers them.
+`optional_tail` counts the trailing parameters that may be omitted, regardless
+of their default value. The current surface defaults to `null`, to `0`
+(`from_parts`'s `hour`/`minute`/`second`/`millisecond`), or to `[]`
+(`fmt::format`'s `args`). The manifest does not carry the literal default in
+this change; a later `default` field records it before the checker consumes
+those members.
 
-The validator checks the `= null` suffix in the index against `optional_tail`
-for the pilot and the first version.
+The validator checks that each of the last `optional_tail` parameters carries
+an `=` default in the index; it does not require the value to be `null`.
 
 ## Validation
 
@@ -115,8 +135,12 @@ configured. It parses `signature-index.md` and `signature-manifest.toml`:
 4. Ignore parenthetical notes in the Module column (for example
    `(not in the face)`); use the `std::<module>` token.
 5. Compare the member set, kind, parameter types, and return type.
-6. For the pilot, compare the `= null` suffix count with `optional_tail`.
-7. Skip type members; they are out of the first version.
+6. Compare `module.profile`, `module.capabilities`, and
+   `module.optional_capabilities` with `modules/README.md` § 1.1; compare any
+   `member.capability` with the § 1.1 member rows.
+7. Check that each of the last `optional_tail` parameters carries an `=`
+   default in the index; the value may be `null`, `0`, or `[]`.
+8. Skip type members; they are out of the first version.
 
 The validator does not compare parameter names, the literal default value, or
 prose.

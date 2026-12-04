@@ -12,9 +12,8 @@ Add after § 1.3 and before `## 2. Status and Versioning`:
 
 `signature-manifest.toml` is the machine-readable form of the member surface:
 every module and every constant and function signature this specification
-defines. It is the source a checker consumes; `signature-index.md` is generated
-from it or validated against it. A signature change edits the manifest and
-updates the index.
+defines. It is the source a checker consumes; `signature-index.md` is validated
+against it. A signature change edits the manifest and updates the index.
 
 Type members (`RegExp`, `Server`, `Command`, …) remain defined by their
 chapters and are not yet in the manifest; a later change adds them.
