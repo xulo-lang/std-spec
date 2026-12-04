@@ -15,6 +15,8 @@
       diagnostic.
 - [ ] Confirm the `entropy` capability definition is published by the
       standard-library layering decision before this change is accepted.
+- [ ] Confirm the layering decision's §4.7/§9 assign the unavailable-member
+      error to the toolchain and track its name/code in F8.
 - [ ] When the change lands, move this directory to `changes/archive/` with
       status `accepted`; drop the active index row and add the archived row in
       `changes/README.md`.

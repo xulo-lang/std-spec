@@ -66,14 +66,16 @@ Out of scope:
 ## Dependencies
 
 The `entropy` capability and the hostless profile are defined by the
-standard-library layering decision (outside this repository). This change cites
-the capability by name; it must not be accepted before that definition is
-published.
+standard-library layering decision (outside this repository), §4.7. This change
+cites the capability by name; it must not be accepted before that definition
+is published.
 
 The no-entropy case is a build-time availability error reported by the
 toolchain (`xupm`/the compiler), not a language diagnostic. This follows the
-layering decision's diagnostic-ownership rule; the language specification's
-diagnostic table is unchanged.
+layering decision's diagnostic-ownership rule (§9): a pure std member whose
+capability is missing is reported by the toolchain, and the language
+specification's diagnostic table is unchanged. The error's name and code are a
+toolchain follow-up (§9, F8), not part of this change.
 
 ## Relationship to other work
 
