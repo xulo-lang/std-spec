@@ -63,8 +63,3 @@ No `std::os` member stops the program on the program's own inputs: the nine
 fallible members answer every bad name, unreadable value, and unenterable
 path with `Err`, and on a target that provides the module's capabilities, the
 five total ones answer every call.
-
-with:
-
-path with `Err`, and the five total ones answer every call on a target that
-provides the module's capabilities.
