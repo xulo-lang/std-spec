@@ -787,6 +787,109 @@ params = ["string", "string", "List<{ name: string, value: string }>?", "string?
 ret = "Result<Response, Error>"
 optional_tail = 3
 
+[[module.type]]
+name = "Request"
+
+[[module.type.field]]
+name = "method"
+type = "string"
+
+[[module.type.field]]
+name = "path"
+type = "string"
+
+[[module.type.field]]
+name = "query"
+type = "List<{ name: string, value: string }>"
+
+[[module.type.field]]
+name = "form"
+type = "List<{ name: string, value: string }>"
+
+[[module.type.field]]
+name = "headers"
+type = "List<{ name: string, value: string }>"
+
+[[module.type.field]]
+name = "body"
+type = "string"
+
+[[module.type.field]]
+name = "version"
+type = "string"
+
+[[module.type.field]]
+name = "remote_addr"
+type = "string"
+
+[[module.type.member]]
+name = "form_value"
+kind = "method"
+params = ["string"]
+ret = "string?"
+
+[[module.type.member]]
+name = "header"
+kind = "method"
+params = ["string"]
+ret = "string?"
+
+[[module.type.member]]
+name = "query_value"
+kind = "method"
+params = ["string"]
+ret = "string?"
+
+[[module.type]]
+name = "Response"
+
+[[module.type.field]]
+name = "status"
+type = "number"
+
+[[module.type.field]]
+name = "headers"
+type = "List<{ name: string, value: string }>"
+
+[[module.type.field]]
+name = "body"
+type = "string"
+
+[[module.type.member]]
+name = "header"
+kind = "method"
+params = ["string"]
+ret = "string?"
+
+[[module.type.member]]
+name = "json"
+kind = "static"
+params = ["any", "number"]
+ret = "Result<Response, Error>"
+optional_tail = 1
+
+[[module.type.member]]
+name = "text"
+kind = "static"
+params = ["string", "number"]
+ret = "Response"
+optional_tail = 1
+
+[[module.type]]
+name = "Server"
+
+[[module.type.member]]
+name = "addr"
+kind = "method"
+params = []
+ret = "Result<string, Error>"
+
+[[module.type.member]]
+name = "serve"
+kind = "method"
+params = ["fn(Request): Response"]
+ret = "Result<unit, Error>"
+
 [[module]]
 name = "process"
 profile = "host"
@@ -825,6 +928,78 @@ params = ["string", "string?", "u64?"]
 ret = "Result<{ stdout: string, stderr: string, code: number }, Error>"
 optional_tail = 2
 
+[[module.type]]
+name = "Child"
+
+[[module.type.member]]
+name = "kill"
+kind = "method"
+params = []
+ret = "Result<unit, Error>"
+
+[[module.type.member]]
+name = "pid"
+kind = "method"
+params = []
+ret = "number"
+
+[[module.type.member]]
+name = "wait"
+kind = "method"
+params = []
+ret = "Result<{ stdout: string, stderr: string, code: number }, Error>"
+
+[[module.type]]
+name = "Command"
+
+[[module.type.member]]
+name = "cwd"
+kind = "method"
+params = ["string"]
+ret = "Command"
+
+[[module.type.member]]
+name = "env"
+kind = "method"
+params = ["string", "string"]
+ret = "Command"
+
+[[module.type.member]]
+name = "input"
+kind = "method"
+params = ["string"]
+ret = "Command"
+
+[[module.type.member]]
+name = "launch"
+kind = "method"
+params = []
+ret = "Result<Child, Error>"
+
+[[module.type.member]]
+name = "run"
+kind = "method"
+params = []
+ret = "Result<{ stdout: string, stderr: string, code: number }, Error>"
+
+[[module.type.member]]
+name = "timeout"
+kind = "method"
+params = ["u64"]
+ret = "Command"
+
+[[module.type.member]]
+name = "direct"
+kind = "static"
+params = ["string", "List<string>"]
+ret = "Command"
+
+[[module.type.member]]
+name = "shell"
+kind = "static"
+params = ["string"]
+ret = "Command"
+
 [[module]]
 name = "json"
 profile = "pure"
@@ -851,6 +1026,61 @@ ret = "bool"
 [[module]]
 name = "regex"
 profile = "pure"
+
+[[module.type]]
+name = "RegExp"
+
+[[module.type.member]]
+name = "find"
+kind = "method"
+params = ["string"]
+ret = "RegexMatch?"
+
+[[module.type.member]]
+name = "find_all"
+kind = "method"
+params = ["string"]
+ret = "List<RegexMatch>"
+
+[[module.type.member]]
+name = "test"
+kind = "method"
+params = ["string"]
+ret = "bool"
+
+[[module.type.member]]
+name = "compile"
+kind = "static"
+params = ["string", "string?"]
+ret = "Result<RegExp, RegexError>"
+
+[[module.type]]
+name = "RegexError"
+
+[[module.type.field]]
+name = "message"
+type = "string"
+
+[[module.type]]
+name = "RegexMatch"
+
+[[module.type.field]]
+name = "value"
+type = "string"
+
+[[module.type.field]]
+name = "index"
+type = "int"
+
+[[module.type.field]]
+name = "end"
+type = "int"
+
+[[module.type.member]]
+name = "group"
+kind = "method"
+params = ["number | string"]
+ret = "string?"
 
 [[module]]
 name = "fmt"

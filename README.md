@@ -144,13 +144,10 @@ work for the compiler, not for this document):
 ### 1.4 Signature manifest
 
 `signature-manifest.toml` is the machine-readable form of the member surface:
-every module and every constant and function signature this specification
-defines. It is the source a checker consumes; `signature-index.md` is validated
-against it. A signature change edits the manifest and updates the index.
-
-Type members' own member lists (`RegExp`, `Server`, `Command`, …) remain
-defined by their chapters; their type names may appear in function signatures.
-A later change adds their member rows.
+every module, every constant and function signature, and every built-in type's
+fields, methods, and statics. It is the source a checker consumes;
+`signature-index.md` is validated against it. A signature change edits the
+manifest and updates the index.
 
 The manifest is a tooling artifact, not a chapter: it carries no new normative
 text, and where it and a module chapter disagree, the chapter governs.

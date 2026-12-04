@@ -202,6 +202,111 @@ def collect_index() -> dict[tuple[str, str], dict]:
     return entries
 
 
+TYPE_ROW = re.compile(
+    r"^\|\s*`([^`]+)`\s*\|(.*)\|\s*`std::([a-z]+)`[^|]*\|\s*$"
+)
+
+
+def parse_named_function(text: str) -> dict | None:
+    """Parse `name(params): ret` (the part after `fn `)."""
+    text = text.strip().replace("\\|", "|")
+    open_paren = text.find("(")
+    if open_paren <= 0:
+        return None
+    name = text[:open_paren].strip()
+    depth = 0
+    close = None
+    for i in range(open_paren, len(text)):
+        if text[i] == "(":
+            depth += 1
+        elif text[i] == ")":
+            depth -= 1
+            if depth == 0:
+                close = i
+                break
+    if close is None:
+        return None
+    rest = text[close + 1 :].strip()
+    if not rest.startswith(":"):
+        return None
+    ret = rest[1:].strip()
+    params: list[str] = []
+    optional_tail = 0
+    for part in split_top(text[open_paren + 1 : close]):
+        if not part:
+            continue
+        parsed = split_param(part)
+        if parsed is None:
+            return None
+        _param_name, typ, default = parsed
+        params.append(typ)
+        if default is not None:
+            optional_tail += 1
+    return {
+        "name": name,
+        "params": params,
+        "ret": ret,
+        "optional_tail": optional_tail,
+    }
+
+
+def collect_index_types() -> dict[tuple[str, str], dict]:
+    types: dict[tuple[str, str], dict] = {}
+    for line in INDEX.read_text(encoding="utf-8").splitlines():
+        match = TYPE_ROW.match(line)
+        if not match:
+            continue
+        name, spec, module = match.group(1), match.group(2), match.group(3)
+        if not spec.strip().startswith("type"):
+            continue
+        fields: list[dict] = []
+        members: list[dict] = []
+        for segment in spec.split(";"):
+            segment = segment.strip()
+            if not segment:
+                continue
+            low = segment.lower()
+            tokens = [token.strip() for token in re.findall(r"`([^`]+)`", segment)]
+            if low.startswith("fields"):
+                for token in tokens:
+                    if ":" not in token:
+                        continue
+                    field_name, field_ty = token.split(":", 1)
+                    fields.append(
+                        {"name": field_name.strip(), "type": field_ty.strip()}
+                    )
+            elif low.startswith("type"):
+                for token in tokens:
+                    if not (token.startswith("{") and token.endswith("}")):
+                        continue
+                    for item in split_top(token[1:-1]):
+                        if ":" not in item:
+                            continue
+                        field_name, field_ty = item.split(":", 1)
+                        fields.append(
+                            {"name": field_name.strip(), "type": field_ty.strip()}
+                        )
+            if low.startswith("static"):
+                kind = "static"
+            elif low.startswith(("method", "setter", "type")):
+                kind = "method"
+            else:
+                kind = None
+            if kind is None:
+                continue
+            for token in tokens:
+                token = token.strip()
+                if not token.startswith("fn "):
+                    continue
+                parsed = parse_named_function(token[3:])
+                if parsed is None:
+                    continue
+                parsed["kind"] = kind
+                members.append(parsed)
+        types[(module, name)] = {"fields": fields, "members": members}
+    return types
+
+
 def parse_value(value: str):
     if value in ("true", "false"):
         return value == "true"
@@ -223,29 +328,67 @@ def parse_manifest(text: str) -> tuple[int | None, list[dict]]:
     modules: list[dict] = []
     module = None
     member = None
+    type_entry = None
+    # "module", "member", "type", "field", "type_member"
+    scope = "module"
+
+    def active() -> dict | None:
+        if scope == "member":
+            return member
+        if scope == "type":
+            return type_entry
+        if scope == "field":
+            return type_entry["fields"][-1] if type_entry else None
+        if scope == "type_member":
+            return type_entry["members"][-1] if type_entry else None
+        return None
+
     for raw in text.splitlines():
         line = raw.strip()
         if not line or line.startswith("#"):
             continue
         if line == "[[module]]":
-            module = {"members": []}
+            module = {"members": [], "types": []}
             modules.append(module)
             member = None
+            type_entry = None
+            scope = "module"
             continue
         if line == "[[module.member]]":
             if module is None:
                 raise ValueError("member before module")
             member = {}
             module["members"].append(member)
+            scope = "member"
+            continue
+        if line == "[[module.type]]":
+            if module is None:
+                raise ValueError("type before module")
+            type_entry = {"fields": [], "members": []}
+            module["types"].append(type_entry)
+            scope = "type"
+            continue
+        if line == "[[module.type.field]]":
+            if type_entry is None:
+                raise ValueError("type field before type")
+            type_entry["fields"].append({})
+            scope = "field"
+            continue
+        if line == "[[module.type.member]]":
+            if type_entry is None:
+                raise ValueError("type member before type")
+            type_entry["members"].append({})
+            scope = "type_member"
             continue
         if "=" not in line:
             raise ValueError(f"not a key/value line: {line!r}")
         key, value = line.split("=", 1)
         key = key.strip()
         parsed = parse_value(value.strip())
-        if member is not None:
-            member[key] = parsed
-        elif module is not None:
+        target = active()
+        if target is not None:
+            target[key] = parsed
+        elif module is not None and scope == "module":
             module[key] = parsed
         elif key == "version":
             version = parsed
@@ -254,7 +397,7 @@ def parse_manifest(text: str) -> tuple[int | None, list[dict]]:
     return version, modules
 
 
-def emit(entries: dict[tuple[str, str], dict]) -> str:
+def emit(entries: dict[tuple[str, str], dict], types: dict[tuple[str, str], dict]) -> str:
     lines = ["version = 1", ""]
     for module in MODULE_ORDER:
         profile, caps, optional_caps = MODULE_META[module]
@@ -287,6 +430,36 @@ def emit(entries: dict[tuple[str, str], dict]) -> str:
             if MEMBER_FACE.get((module, name)) is False:
                 lines.append("face = false")
             lines.append("")
+        module_types = [
+            (name, entry)
+            for (m, name), entry in types.items()
+            if m == module
+        ]
+        module_types.sort(key=lambda item: item[0])
+        for name, entry in module_types:
+            lines += ["[[module.type]]", f"name = {json.dumps(name)}"]
+            for field in entry["fields"]:
+                lines += [
+                    "",
+                    "[[module.type.field]]",
+                    f"name = {json.dumps(field['name'])}",
+                    f"type = {json.dumps(field['type'])}",
+                ]
+            members = sorted(
+                entry["members"], key=lambda member: (member["kind"] == "static", member["name"])
+            )
+            for type_member in members:
+                lines += [
+                    "",
+                    "[[module.type.member]]",
+                    f"name = {json.dumps(type_member['name'])}",
+                    f"kind = {json.dumps(type_member['kind'])}",
+                    f"params = {json.dumps(type_member['params'])}",
+                    f"ret = {json.dumps(type_member['ret'])}",
+                ]
+                if type_member["optional_tail"]:
+                    lines.append(f"optional_tail = {type_member['optional_tail']}")
+            lines.append("")
     return "\n".join(lines)
 
 
@@ -294,7 +467,10 @@ def norm_type(value: str) -> str:
     return re.sub(r"\s+", " ", value.strip())
 
 
-def validate(entries: dict[tuple[str, str], dict]) -> list[str]:
+def validate(
+    entries: dict[tuple[str, str], dict],
+    types: dict[tuple[str, str], dict],
+) -> list[str]:
     if not MANIFEST.exists():
         return [f"{MANIFEST.name} does not exist; run with --emit first"]
     version, modules = parse_manifest(MANIFEST.read_text(encoding="utf-8"))
@@ -371,11 +547,90 @@ def validate(entries: dict[tuple[str, str], dict]) -> list[str]:
                     f"{name}::{member_name}: capability {member.get('capability')!r}, expected {capability!r}"
                 )
 
+        seen_types: set[tuple[str, str]] = set()
+        for type_entry in module.get("types", []):
+            type_name = type_entry.get("name")
+            key = (name, type_name)
+            if key in seen_types:
+                problems.append(f"{name}::{type_name}: duplicate type")
+                continue
+            seen_types.add(key)
+            expected = types.get(key)
+            if expected is None:
+                problems.append(f"{name}::{type_name}: not in signature-index.md")
+                continue
+            actual_fields = [
+                (field.get("name"), norm_type(str(field.get("type", ""))))
+                for field in type_entry.get("fields", [])
+            ]
+            expected_fields = [
+                (field["name"], norm_type(field["type"])) for field in expected["fields"]
+            ]
+            if actual_fields != expected_fields:
+                problems.append(
+                    f"{name}::{type_name}: fields {actual_fields!r}, expected {expected_fields!r}"
+                )
+            actual_members = type_entry.get("members", [])
+            expected_members = {member["name"]: member for member in expected["members"]}
+            seen_type_members: set[str] = set()
+            for type_member in actual_members:
+                member_name = type_member.get("name")
+                if member_name in seen_type_members:
+                    problems.append(f"{name}::{type_name}::{member_name}: duplicate member")
+                    continue
+                seen_type_members.add(member_name)
+                expected_member = expected_members.get(member_name)
+                if expected_member is None:
+                    problems.append(
+                        f"{name}::{type_name}::{member_name}: not in signature-index.md"
+                    )
+                    continue
+                if type_member.get("kind") != expected_member["kind"]:
+                    problems.append(
+                        f"{name}::{type_name}::{member_name}: kind "
+                        f"{type_member.get('kind')!r}, expected {expected_member['kind']!r}"
+                    )
+                actual_params = [
+                    norm_type(str(param)) for param in type_member.get("params", [])
+                ]
+                expected_params = [norm_type(param) for param in expected_member["params"]]
+                if actual_params != expected_params:
+                    problems.append(
+                        f"{name}::{type_name}::{member_name}: params "
+                        f"{actual_params!r}, expected {expected_params!r}"
+                    )
+                if norm_type(str(type_member.get("ret", ""))) != norm_type(
+                    expected_member["ret"]
+                ):
+                    problems.append(
+                        f"{name}::{type_name}::{member_name}: ret "
+                        f"{type_member.get('ret')!r}, expected {expected_member['ret']!r}"
+                    )
+                if type_member.get("optional_tail", 0) != expected_member["optional_tail"]:
+                    problems.append(
+                        f"{name}::{type_name}::{member_name}: optional_tail "
+                        f"{type_member.get('optional_tail', 0)}, expected "
+                        f"{expected_member['optional_tail']}"
+                    )
+            for expected_member in expected_members.values():
+                if expected_member["name"] not in seen_type_members:
+                    problems.append(
+                        f"{name}::{type_name}::{expected_member['name']}: missing from "
+                        f"signature-manifest.toml"
+                    )
+
     for name in MODULE_ORDER:
         if name not in seen_modules:
             problems.append(f"missing module {name!r}")
     for key in entries:
         if key not in seen_members:
+            problems.append(f"{key[0]}::{key[1]}: missing from signature-manifest.toml")
+    for key in types:
+        if key[0] in seen_modules and key not in {
+            (module["name"], type_entry.get("name"))
+            for module in modules
+            for type_entry in module.get("types", [])
+        }:
             problems.append(f"{key[0]}::{key[1]}: missing from signature-manifest.toml")
     return problems
 
@@ -385,11 +640,12 @@ def main() -> int:
     parser.add_argument("--emit", action="store_true", help=f"write {MANIFEST.name} from the index")
     args = parser.parse_args()
     entries = collect_index()
+    types = collect_index_types()
     if args.emit:
-        MANIFEST.write_text(emit(entries), encoding="utf-8")
-        print(f"wrote {MANIFEST.name} ({len(entries)} members)")
+        MANIFEST.write_text(emit(entries, types), encoding="utf-8")
+        print(f"wrote {MANIFEST.name} ({len(entries)} members, {len(types)} types)")
         return 0
-    problems = validate(entries)
+    problems = validate(entries, types)
     if problems:
         for problem in problems:
             print(f"error: {problem}", file=sys.stderr)

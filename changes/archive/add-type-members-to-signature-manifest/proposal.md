@@ -1,6 +1,6 @@
 # Add Type Members to the Signature Manifest
 
-**Status:** proposed · **Date:** 2026-12-04 · **Affects:**
+**Status:** accepted · **Date:** 2026-12-04 · **Affects:**
 `signature-manifest.toml`, `tools/check-signature-manifest.py`, `README.md`,
 `changes/README.md`
 
