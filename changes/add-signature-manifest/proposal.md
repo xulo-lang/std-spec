@@ -22,8 +22,9 @@ Acceptance requires the full manifest for all thirteen modules' constants and
 functions. Host module capabilities are recorded at the module level
 (`std::os` `["os", "fs"]`, `std::http` `["net"]` with optional `clock`); the
 pure `std::math` random members carry a member-level `entropy` gate. Type
-members (`RegExp`, `Server`, `Command`, …) remain in their chapters and are
-added by a later change; the manifest does not claim them.
+members' own member lists (`RegExp`, `Server`, `Command`, …) remain in their
+chapters and are added by a later change; their type names may appear in
+function signatures.
 
 ## Motivation
 
@@ -34,7 +35,7 @@ code. Nothing mechanically compares the three.
 
 `signature-index.md` is readable but not a stable input for a checker. Parsing
 a Markdown table is fragile, and the table does not encode the optional
-trailing parameters, `any`/`Task`/`Never` returns, or type members the checker
+trailing parameters, `any`/`Task`/`never` returns, or type members the checker
 needs. A manifest can carry those fields explicitly.
 
 ## Scope

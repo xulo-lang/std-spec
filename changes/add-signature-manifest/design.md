@@ -89,10 +89,14 @@ member: `std::math` stays `pure`, and `random`/`random_int` carry
   `any`, `unknown`, `Error`;
 - nullable: `T?`;
 - generic: `List<T>`, `Result<T, E>`, `Task<T>`;
+- named std types: `Response`, `Server`, `Child`, `Command`, `RegExp`,
+  `RegexMatch`, `RegexError`; their own members are out of scope, but the names
+  appear in function signatures;
 - type variables: a single uppercase letter (`T`, `U`) listed in
   `member.generics`;
-- structural records (`{ f: T, … }`) and `T | U` unions are out of the first
-  version.
+- structural records: `{ field: type, … }`, written as in `README.md` § 3.4;
+- unions: `T | U`, written as in `README.md` § 3.4; allowed for completeness,
+  though the current module functions do not use one.
 
 `black_box` is `generics = ["T"]`, `params = ["T"]`, `ret = "T"`. `spin_loop`
 is `params = []`, `ret = "unit"`. `never` is used by `std::process::exit`; it
@@ -131,7 +135,9 @@ configured. It parses `signature-index.md` and `signature-manifest.toml`:
    end of the cell; ignore trailing prose such as `black_box`'s note.
 3. Extract `fn(params): ret`; split the parameter list, strip each parameter
    name (`x: number` → `number`), and preserve order. Normalize whitespace and
-   `Result<T, E>` spacing.
+   `Result<T, E>` spacing. A constant's Signature cell is a type, optionally
+   followed by `(constant)`; strip that suffix. A row whose Signature starts
+   with `type` is a type member and is skipped.
 4. Ignore parenthetical notes in the Module column (for example
    `(not in the face)`); use the `std::<module>` token.
 5. Compare the member set, kind, parameter types, and return type.

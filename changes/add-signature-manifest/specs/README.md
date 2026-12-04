@@ -15,8 +15,9 @@ every module and every constant and function signature this specification
 defines. It is the source a checker consumes; `signature-index.md` is validated
 against it. A signature change edits the manifest and updates the index.
 
-Type members (`RegExp`, `Server`, `Command`, …) remain defined by their
-chapters and are not yet in the manifest; a later change adds them.
+Type members' own member lists (`RegExp`, `Server`, `Command`, …) remain
+defined by their chapters; their type names may appear in function signatures.
+A later change adds their member rows.
 
 The manifest is a tooling artifact, not a chapter: it carries no new normative
 text, and where it and a module chapter disagree, the chapter governs.
