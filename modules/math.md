@@ -6,8 +6,11 @@ no state — except the two members that draw from the module's random stream.
 Every failure
 this chapter states is an argument domain, pinned in § Failure model.
 
-The module is host-independent: the same inputs give the same results on every
-machine, up to the last bits of transcendental functions (§ 5.7 of
+The module is host-independent except for the two members that draw from the
+`entropy` capability: on a target that supplies a fixed seed their sequence is
+reproducible but may differ from a host's; a target without any seed does not
+provide them. The remaining members give the same results on every machine, up
+to the last bits of transcendental functions (§ 5.7 of
 [`README.md`](README.md)).
 
 This module is the former prelude `Math` namespace moved under `std`; the
@@ -240,20 +243,34 @@ the only failures are the argument domains § Failure model lists.
 | `std::math::random` | `fn(): float` | the next pseudo-random value in `[0.0, 1.0)` |
 | `std::math::random_int` | `fn(lo: int, hi: int): int` | the next pseudo-random integer in `lo … hi`, both ends included |
 
-- The stream starts at a seed drawn from system entropy when the process
-  starts; successive calls yield successive values of one generator, each
+- The stream starts at a seed drawn from the platform's **`entropy`**
+  capability when the process starts; a host port draws that seed from system
+  entropy. Successive calls yield successive values of one generator, each
   53 random bits scaled by 2⁻⁵³ — `0.0` is possible, `1.0` is not.
-- The sequence is **not cryptographic** and not reproducible across runs; do
-  not use it for security, salts, or anything that needs a predictable seed.
+- The sequence is **not cryptographic**. With a system or hardware entropy
+  source it is not reproducible across runs; with a fixed seed it is. Do not
+  use it for security, salts, or anything that needs a predictable seed.
 - `random_int` draws from that **same stream**: interleaving it with
-  `random` advances one sequence, under the same entropy-drawn seed and the
-  same non-cryptographic warning.
+  `random` advances one sequence, under the same seed and the same
+  non-cryptographic warning.
 - Every integer in `lo … hi` is **equally likely** — uniform over the
   range, from a full 64-bit draw, so a range of any size up to the entire
   `int` span draws uniformly (the 53-bit scale of `random` does not apply
   to it). Both ends are included: `random_int(1, 6)` is a die.
 - **`lo` greater than `hi` is a runtime failure**
   (`spec/memory-and-runtime.md`) — an empty range has no member to draw.
+
+A port without a system entropy source supplies a fixed seed or a hardware
+entropy source for these two members; with a fixed seed the stream is
+reproducible across runs, and the port documents that. If the port supplies
+neither, `random` and `random_int` are unavailable; a program that calls
+either fails to build with a toolchain availability error. This is a
+build-time toolchain error, not a language diagnostic, and not a runtime
+failure.
+
+The `entropy` capability and the hostless profile are defined by the
+standard-library layering decision (outside this specification); this chapter
+uses the capability name only to state the seed source.
 
 ```xulo
 let r = std::math::random()
@@ -266,7 +283,7 @@ std::math::random_int(6, 1)              // runtime failure: lo greater than hi
 
 | Kind | Members |
 |------|---------|
-| Total | every member — constants, `abs`/`min`/`max`, `sqrt`/`cbrt`/`pow`/`hypot`/`sign`, the four rounding functions, the eight integer/bit functions, the trigonometric and logarithmic groups, `random` |
+| Total (where available) | every member — constants, `abs`/`min`/`max`, `sqrt`/`cbrt`/`pow`/`hypot`/`sign`, the four rounding functions, the eight integer/bit functions, the trigonometric and logarithmic groups, `random` |
 | Runtime failure | `to_fixed` with `digits` outside `0 …= 15`; a rounding function whose integral result falls outside `int`'s range; `clamp` and `random_int` with `lo` greater than `hi` |
 | Fallible (`Result`) | none |
 

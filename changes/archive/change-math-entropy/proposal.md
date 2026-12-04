@@ -1,6 +1,6 @@
 # Change Math Random Entropy
 
-**Status:** review · **Date:** 2026-12-04 · **Affects:**
+**Status:** accepted · **Date:** 2026-12-04 · **Affects:**
 `modules/math.md`, `changes/README.md`
 
 ## Summary
