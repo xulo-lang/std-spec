@@ -18,13 +18,15 @@ The change:
 - names the platform's `entropy` capability as the seed source;
 - keeps system entropy as the host behavior;
 - allows a port to supply a fixed seed or a hardware entropy source instead;
-- makes the two members unavailable when the port provides neither; a program
-  that calls either does not build;
+- makes the two members unavailable when the port supplies neither; a program
+  that calls either fails to build with a toolchain availability error;
+- updates the module preamble's host-independent sentence and the `Failure
+  model` table's `Total` row for the entropy-dependent members;
 - keeps the existing non-cryptographic warning and the `random_int(lo, hi)`
   runtime failure for `lo > hi`.
 
-No signature, grammar, or diagnostic changes. The language specification is
-unchanged; this is a standard-library availability rule.
+No signature, grammar, or language-diagnostic changes. The unavailable-member
+failure is a build-time toolchain error, not a language diagnostic.
 
 ## Motivation
 
@@ -46,7 +48,9 @@ piece is only where the seed comes from and what happens when there is none.
 In scope:
 
 - the `## Random` section of `modules/math.md`: the seed source, the fixed-seed
-  case, availability, and the reproducibility sentence.
+  case, availability, and the reproducibility sentence;
+- the module preamble's "host-independent" sentence;
+- the `Failure model` table's `Total` row label.
 
 Out of scope:
 
@@ -55,14 +59,28 @@ Out of scope:
 - the signatures of `random` and `random_int` — unchanged;
 - the language specification's macro sandbox: randomness remains forbidden at
   compile time (`builtins/sandbox.md`), and this change does not alter it;
-- how a platform port obtains entropy or stores a fixed seed.
+- how a platform port obtains entropy or stores a fixed seed;
+- the language specification's diagnostic table: an unavailable member is a
+  toolchain availability error, not a language diagnostic.
+
+## Dependencies
+
+The `entropy` capability and the hostless profile are defined by the
+standard-library layering decision (outside this repository). This change cites
+the capability by name; it must not be accepted before that definition is
+published.
+
+The no-entropy case is a build-time availability error reported by the
+toolchain (`xupm`/the compiler), not a language diagnostic. This follows the
+layering decision's diagnostic-ownership rule; the language specification's
+diagnostic table is unchanged.
 
 ## Relationship to other work
 
-The standard-library layering decision (outside this repository) defines the
-`entropy` capability and the hostless profile. This change applies that model
-to `std::math`; it does not depend on the language specification changing, and
-it does not add a member or a diagnostic.
+The standard-library layering decision defines the `entropy` capability and the
+hostless profile. This change applies that model to `std::math`; it does not
+depend on the language specification changing, and it does not add a member or
+a language diagnostic.
 
 ## Deltas
 

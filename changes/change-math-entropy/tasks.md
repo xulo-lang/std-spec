@@ -1,15 +1,20 @@
 # Tasks
 
-- [ ] Fold the `Random` changes into `modules/math.md`.
+- [ ] Fold the preamble, `Random`, and `Failure model` changes into
+      `modules/math.md`.
 - [ ] Confirm `signature-index.md` needs no change: both signatures are
       unchanged.
-- [ ] Confirm the `Failure model` table's `random` entry still applies on a
-      target that provides the members; availability is not a runtime failure.
 - [ ] Confirm `modules/README.md` needs no change: `std::math` and its members
       are unchanged.
 - [ ] Confirm the `std::math` roadmap candidate `Random` (`README.md` §1.2) is
       not this change and stays a candidate.
 - [ ] Confirm the language spec's `builtins/sandbox.md` still forbids
       randomness in macros; this change does not touch it.
+- [ ] Confirm the language spec's diagnostic table is unchanged: an
+      unavailable member is a toolchain availability error, not a language
+      diagnostic.
+- [ ] Confirm the `entropy` capability definition is published by the
+      standard-library layering decision before this change is accepted.
 - [ ] When the change lands, move this directory to `changes/archive/` with
-      status `accepted` and update the change index in `changes/README.md`.
+      status `accepted`; drop the active index row and add the archived row in
+      `changes/README.md`.
