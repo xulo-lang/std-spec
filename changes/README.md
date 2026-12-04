@@ -103,7 +103,7 @@ never a version number or an implementation detail.
 
 | Change | Status | Summary |
 |--------|--------|---------|
-| [change-reserved-std-root/](change-reserved-std-root/proposal.md) | proposed | `std` cannot be shadowed: a manifest path name `std`, a root-level `mod std`, and a `use … as std` alias are rejected, so the resolver always falls through to the built-in tree; the `math`/`json`/`net` shadowing rule is unchanged. |
+| [change-reserved-std-root/](change-reserved-std-root/proposal.md) | proposed | `std` cannot be shadowed: a manifest path name `std`, a root-level `mod std`, and a `use` binding named `std` are rejected, so the resolver always falls through to the built-in tree; the `math`/`json`/`net` shadowing rule is unchanged. |
 
 ## Archived
 

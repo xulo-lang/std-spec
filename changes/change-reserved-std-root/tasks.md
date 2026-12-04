@@ -14,4 +14,5 @@ not at all.
 - [ ] Out-of-repository follow-ups, tracked separately: the language
       specification's `add-reserved-std-root` registers `E0114` and the
       manifest path-name rule; the package manager reports the manifest error;
-      the checker rejects `mod std` and `use … as std`.
+      the checker rejects a root-level `mod std` and any `use` binding named
+      `std`.

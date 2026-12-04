@@ -16,10 +16,10 @@ program**, and only then the **built-in `std` tree**. One consequence:
 
 `std` itself has no shadow: a manifest MUST NOT map a dependency to the path
 name `std`, a root-level `mod std` is rejected by the language (`E0114`), and a
-`use … as std` alias is rejected the same way. The package manager reports the
-manifest error before checking begins. The resolver's last step is therefore
-always the built-in tree, and `std::…` always denotes the standard library when
-the standard library is available.
+`use` or `pub use` binding whose local name is `std` is rejected the same way.
+The package manager reports the manifest error before checking begins. The
+resolver's last step is therefore always the built-in tree, and `std::…` always
+denotes the standard library when the standard library is available.
 
 ### 2.5 Spellings that are rejected
 

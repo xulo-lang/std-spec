@@ -15,8 +15,9 @@ This change removes the shadowing of `std`:
 
 - a manifest MUST NOT map a dependency to the path name `std`; the package
   manager reports that as a manifest error;
-- a root-level `mod std` and a `use … as std` alias are rejected by the
-  language (`E0114`, proposed in the language specification);
+- a root-level `mod std` and any `use`/`pub use` binding whose local name is
+  `std` are rejected by the language (`E0114`, proposed in the language
+  specification);
 - shadowing every other name — `math`, `json`, `net`, … — is unchanged.
 
 `std` therefore always resolves to the built-in tree when the standard library
@@ -56,7 +57,8 @@ Out of scope:
 - the contents, member list, signatures, and versioning of the standard
   library — unchanged here;
 - the capability model and host/port availability — unchanged here;
-- the language diagnostic for `mod std` and `use … as std`, and the manifest
+- the language diagnostic for a root-level `mod std` and a `use` binding named
+  `std`, and the manifest
   error — specified in the language specification and implemented by the
   toolchain;
 - shadowing of `math`, `json`, `net`, and every other module name — unchanged.

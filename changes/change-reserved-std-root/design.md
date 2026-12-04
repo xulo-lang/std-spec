@@ -7,14 +7,14 @@ modules, then the built-in `std` tree — but `std` itself can never be the name
 of a manifest package, a root module, or an alias. It therefore always falls
 through to the built-in tree.
 
-Two enforcement points, matching the language specification's
+The enforcement points match the language specification's
 `add-reserved-std-root`:
 
 | Spelling | Rejected by | Result |
 |----------|-------------|--------|
 | a manifest dependency whose path name is `std` | the package manager | manifest error before checking |
 | a root-level `mod std` (file-backed or inline) | the language | `E0114` |
-| a `use … as std` or `pub use … as std` alias in any module | the language | `E0114` |
+| a `use`/`pub use` binding whose local name is `std`, in any module | the language | `E0114` |
 
 The remaining §2.4 bullet is unchanged: a package or root module named `math`
 still shadows the bare `math`, and `std::math::…` still names the built-in
