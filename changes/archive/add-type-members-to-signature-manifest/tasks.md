@@ -8,5 +8,5 @@
       `README.md` §1.4 ([specs/README.md](specs/README.md)).
 - [x] Move this directory to `changes/archive/`, set the proposal status to
       `accepted`, and move the index row to “Archived”.
-- [ ] Out-of-repository follow-up: `xulo-semantic` generates its std type faces
-      and inherent member tables from the new sections.
+- [x] Out-of-repository follow-up: `xulo-semantic` generates its std type faces
+      and inherent member tables from the new sections (xulo `5ce0ed7`).
