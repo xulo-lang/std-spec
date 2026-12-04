@@ -11,9 +11,11 @@
       compare module/member capabilities with `modules/README.md` § 1.1, and
       check that each trailing `optional_tail` parameter has an `=` default
       (`null`, `0`, or `[]`).
-- [ ] Add `### 1.4 Signature manifest` and the `signature-manifest.toml` row in
-      `README.md` § 4 Document Map.
-- [ ] Add the manifest-validation note to `signature-index.md`.
+- [ ] Fold `specs/README.md` into `README.md`: add
+      `### 1.4 Signature manifest` and the `signature-manifest.toml` row in
+      § 4 Document Map.
+- [ ] Fold `specs/signature-index.md` into `signature-index.md`: add the
+      manifest-validation note.
 - [ ] Confirm no module chapter, member, signature, or diagnostic changes.
 - [ ] Confirm the checker phases are tracked separately in the implementation
       repository (F3 Phases 2–4).
