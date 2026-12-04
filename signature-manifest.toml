@@ -1053,6 +1053,7 @@ name = "compile"
 kind = "static"
 params = ["string", "string?"]
 ret = "Result<RegExp, RegexError>"
+optional_tail = 1
 
 [[module.type]]
 name = "RegexError"

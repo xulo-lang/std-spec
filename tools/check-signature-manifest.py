@@ -240,7 +240,9 @@ def parse_named_function(text: str) -> dict | None:
             return None
         _param_name, typ, default = parsed
         params.append(typ)
-        if default is not None:
+        # `flags: string?` is optional without `= null`: the chapter says an
+        # omitted argument takes the empty string.
+        if default is not None or typ.strip().endswith("?"):
             optional_tail += 1
     return {
         "name": name,
