@@ -103,7 +103,7 @@ never a version number or an implementation detail.
 
 | Change | Status | Summary |
 |--------|--------|---------|
-| [change-platform-profiles/](change-platform-profiles/proposal.md) | review | The module inventory gains a pure/host classification, a capability table (`clock`, `entropy`, `fs`, `io`, `net`, `process`), the availability rule for hostless targets, and the `std::math` random exception; no member, signature, module, or language construct is added. |
+| [change-platform-profiles/](change-platform-profiles/proposal.md) | review | The module inventory gains a pure/host classification and a capability table (`clock`, `entropy`, `fs`, `io`, `net`, `os`, `process`) assigning every `std::os` member; host modules are gated as wholes, `std::http` uses `clock` optionally, and §5.5 distinguishes portability from availability; `os.md`/`time.md` total claims are qualified by capability availability. |
 
 ## Archived
 

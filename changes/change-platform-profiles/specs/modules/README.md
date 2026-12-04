@@ -1,7 +1,8 @@
 # The `std` Root — Delta: Platform Profiles and Capabilities
 
 > **Delta** — adds `### 1.1 Platform profiles and capabilities` after the
-> module inventory in `modules/README.md`; no other passage changes.
+> module inventory and a note to `### 5.5 Portability` in `modules/README.md`;
+> no other passage changes.
 
 ## 1.1 Platform profiles and capabilities
 
@@ -22,23 +23,24 @@ collections, and GC. A host module reaches one or more capabilities:
 
 | Capability | Modules or members |
 |------------|--------------------|
-| `clock` | `std::time` |
+| `clock` | `std::time`; `std::http` optionally, for the server `Date` header |
 | `entropy` | `std::math::random`, `std::math::random_int` |
-| `fs` | `std::fs`; the host-directory members of `std::os` |
+| `fs` | `std::fs`; `std::os::tmp_dir`, `std::os::home_dir`, and `std::os::chdir` together with `os` |
 | `io` | `std::io` |
 | `net` | `std::net`, `std::http` |
-| `process` | `std::process`; the environment, working-directory, process-identity, and executable-path members of `std::os` |
+| `os` | `std::os::getenv`, `std::os::setenv`, `std::os::unsetenv`, `std::os::cwd`, `std::os::pid`, `std::os::platform`, `std::os::arch`, `std::os::cpu_count`, `std::os::host_name`, `std::os::user_name`, `std::os::exec_path`; `std::os::tmp_dir`, `std::os::home_dir`, and `std::os::chdir` together with `fs` |
+| `process` | `std::process` |
 
 `memory` is a kernel and platform-port primitive, not a capability that a
 standard-library module reaches directly; a pure module's use of the heap and
 GC does not make it a host module.
 
-A host module is available only when its capabilities are present, even if one
-of its members is otherwise pure; a module chapter MAY state that such a member
-remains available without the capability, but this section does not promise
-such an exception. `std::time`'s ISO 8601 calendar members are the current
-example of pure members inside a host module; the module's availability still
-follows the `clock` capability.
+A host module is available only when all its required capabilities are
+present; its members are not separately promised. `std::time` and `std::os`
+are gated as whole modules: their total members are total on a target that
+provides the module's capabilities. A module chapter MAY, in a future change,
+name a pure member that remains available without the capability; this section
+does not define one.
 
 A target that supplies no capability for a module or member does not provide
 it. A **hostless** target provides the pure modules and no host module; a pure
@@ -47,3 +49,17 @@ member that requires a capability — `std::math::random` and `random_int` when
 module or member at build time; this is not a language diagnostic. The
 standard-library layering decision defines the profile and capability names,
 and `modules/math.md` defines the random stream's seed and availability.
+
+`std::http` also uses `clock` optionally: a server writes a `Date` header from
+the host clock, and a host without a clock omits it ([`http.md`](http.md)). An
+optional capability does not gate the module.
+
+## 5.5 Portability
+
+Add this paragraph after the existing table and the `std::path` illustration:
+
+Portability and availability are different axes. The Portable column describes
+semantics, not whether a target provides the module. `std::math`'s
+deterministic members are portable; `random` and `random_int` depend on
+`entropy`. `std::time`'s semantics are portable, but the module requires
+`clock`. `std::os` is host-dependent in both senses.

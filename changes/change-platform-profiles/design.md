@@ -3,9 +3,8 @@
 ## The decision
 
 `modules/README.md` gains `### 1.1 Platform profiles and capabilities` after
-the inventory. It classifies every module as pure or host, lists the capability
-each host module (and the one pure member, `std::math::random`/`random_int`)
-needs, and states the availability rule.
+the inventory, and a portability-versus-availability note in `### 5.5`.
+`modules/os.md` and `modules/time.md` qualify their total-member claims.
 
 The classification:
 
@@ -14,71 +13,84 @@ The classification:
 | pure | `std::math` (except `random` and `random_int`), `std::json`, `std::regex`, `std::fmt`, `std::path`, `std::hint` |
 | host | `std::time`, `std::io`, `std::fs`, `std::os`, `std::net`, `std::http`, `std::process` |
 
-The capability table:
+The capability table assigns every `std::os` member:
 
 | Capability | Modules or members |
 |------------|--------------------|
-| `clock` | `std::time` |
+| `clock` | `std::time`; `std::http` optionally, for the server `Date` header |
 | `entropy` | `std::math::random`, `std::math::random_int` |
-| `fs` | `std::fs`; the host-directory members of `std::os` |
+| `fs` | `std::fs`; `std::os::tmp_dir`, `std::os::home_dir`, and `std::os::chdir` together with `os` |
 | `io` | `std::io` |
 | `net` | `std::net`, `std::http` |
-| `process` | `std::process`; the environment, working-directory, process-identity, and executable-path members of `std::os` |
+| `os` | `std::os::getenv`, `std::os::setenv`, `std::os::unsetenv`, `std::os::cwd`, `std::os::pid`, `std::os::platform`, `std::os::arch`, `std::os::cpu_count`, `std::os::host_name`, `std::os::user_name`, `std::os::exec_path`; `std::os::tmp_dir`, `std::os::home_dir`, and `std::os::chdir` together with `fs` |
+| `process` | `std::process` |
 
 `memory` is a kernel and platform-port primitive, not a capability a standard
 library module reaches directly.
 
-A host module is available only when its capabilities are present, even if a
-member is otherwise pure; a module chapter MAY state a pure member that remains
-available without the capability, but this section does not promise one.
-`std::time`'s ISO 8601 calendar members are the current example of pure members
-inside a host module; the module's availability still follows `clock`.
+A host module is available only when all its required capabilities are
+present; `std::time` and `std::os` are gated as whole modules. A pure member of
+a host module is not separately promised; a future change may add a named
+exception. The total-member claims in `os.md` and `time.md` therefore hold on a
+target that provides the module's capabilities.
 
-A pure module is available without a host capability. `std::math`'s two random
-members require `entropy`; the rest of the module does not.
+`std::http` optionally uses `clock`: a server writes a `Date` header from the
+host clock, and a host without a clock omits it. An optional capability does
+not gate the module.
 
 ## Alternatives considered
 
+### Map `std::os` to `process` and `fs` instead of adding `os`
+
+**Cost.** `host_name`, `platform`, `arch`, and `cpu_count` describe the host,
+not the process; `user_name` and `exec_path` are host identity. Calling them
+`process` would mislead. The layering decision now defines `os` for this
+surface. Rejected.
+
+### Keep the `os` capability out and gate `std::os` on `process`
+
+**Cost.** Same mislabelling: `std::process` is process control, not host
+identity. Rejected.
+
+### A pure-member exception
+
+**Cost.** It is more precise for `std::time`'s calendar members, but it needs a
+per-member exception table and matching edits in `os.md` and `time.md`. The
+layering decision treats host modules as wholly unavailable; gating the whole
+module is the consistent first version. A future change can add named pure
+members. Rejected for now.
+
 ### Per-module capability notes
 
-**Cost.** Every chapter would repeat the profile and capability language, and a
-reader could not see the whole surface in one place. Rejected; the central
-section is the inventory's companion.
+**Cost.** Duplication and no central view. Rejected.
 
 ### A separate `platform.md` chapter
 
-**Cost.** It adds a chapter for a short table and splits the classification
-from the inventory it describes. Rejected; `modules/README.md` already owns the
-inventory and the shared conventions.
+**Cost.** More ceremony for a short table; `modules/README.md` already owns the
+inventory and the shared conventions. Rejected.
 
 ### Three profiles: pure, mixed, host
 
-**Cost.** It makes the inventory harder to read and invites a per-member
-profile system. A host module with a pure member is still a host module; the
-module chapter can name the exception. Rejected.
+**Cost.** It complicates the inventory and invites a per-member profile system.
+A host module with a pure member is still a host module. Rejected.
 
-### Add an `os` capability
+### Make optional capabilities gate availability
 
-**Cost.** The layering decision defines `process`, `fs`, and the others; adding
-`os` here would create a second capability vocabulary. `std::os` maps to
-`process` for the environment, working directory, identity, and executable, and
-to `fs` for the host directories. A later change can split `os` out if the
-mapping proves too coarse. Rejected for now.
-
-### Leave the inventory unclassified
-
-**Cost.** A hostless target would have no defined standard-library surface, and
-`std::math::random`'s `entropy` dependency would stay invisible. Rejected.
+**Cost.** `std::http` can serve without a clock by omitting `Date`; gating it
+would remove a usable module. Optional capabilities are separate from required
+ones. Rejected.
 
 ## Consequences
 
 - A hostless target has a defined surface: the pure modules, no host module, and
   the entropy-gated random members per `modules/math.md`.
-- A host target provides the host modules when their capabilities are present.
-- `std::os`'s two capability families are explicit: `process` for environment,
-  working directory, identity, and executable; `fs` for host directories.
-- `std::time` remains a host module; its calendar members are the example of a
-  pure member inside a host module, not a promise of partial availability.
+- `std::os` has a complete assignment: `os` for environment, working directory,
+  identity, hardware, and executable; `fs` + `os` for host directories and
+  `chdir`.
+- `std::time` and `std::os` are gated as whole modules; their `os.md`/`time.md`
+  total claims hold on a target that provides the module's capabilities.
+- `std::http` optionally uses `clock`; a host without a clock omits `Date`.
+- §5.5 distinguishes portability from availability.
 - An unavailable module or member is a build-time toolchain error, not a
   language diagnostic; the error name/code is F8.
 - No member, signature, module, or language construct changes.
