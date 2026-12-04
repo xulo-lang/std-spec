@@ -3,9 +3,10 @@
 > **Delta** — qualifies the total-member claim and the `Total` row of
 > `modules/os.md` with the module's capability availability; no member changes.
 
-## Preamble
+## Opening paragraph
 
-Replace:
+Replace the opening paragraph of `modules/os.md`, before `## Environment`,
+with:
 
 Its fallible members report
 failure in the `Result` slot; `pid`, `platform`, `arch`, `tmp_dir`, and
@@ -48,11 +49,20 @@ a target without either capability does not provide the module, even for the
 members that use only one of the two. The total members are total on a target
 that provides it.
 
-## Total members
+## Paragraph after the Failure model table
 
-Replace:
+Replace the paragraph after the Failure model table, under `## Failure model`:
 
+No `std::os` member stops the program on the program's own inputs: the nine
+fallible members answer every bad name, unreadable value, and unenterable
 path with `Err`, and the five total ones answer every call.
+
+with:
+
+No `std::os` member stops the program on the program's own inputs: the nine
+fallible members answer every bad name, unreadable value, and unenterable
+path with `Err`, and on a target that provides the module's capabilities, the
+five total ones answer every call.
 
 with:
 

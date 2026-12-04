@@ -20,7 +20,7 @@
 - [ ] Confirm the `os` and `entropy` capability definitions are published by
       the layering decision before this change is accepted.
 - [ ] Note that the proposal-stage rename to `Proposed` is a separate commit
-      (`d9ac21a`) and not part of this change.
+      already on `main` and not part of this change.
 - [ ] When the change lands, move this directory to `changes/archive/` with
       status `accepted`; drop the active index row and add the archived row in
       `changes/README.md`.

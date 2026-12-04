@@ -4,9 +4,10 @@
 > and the `Total` row of `modules/time.md` with the module's `clock`
 > availability; no member changes.
 
-## Preamble
+## Opening paragraph
 
-Replace:
+Replace the opening paragraph of `modules/time.md`, before `## Wall clock`,
+with:
 
 The readings and the calendar are total; `parse` is fallible
 and `format` and `from_parts` state argument domains (Failure model). The
@@ -32,9 +33,9 @@ In the table, replace the `Total` row's first cell with:
 
 `Total (where available)`
 
-## Total members
+## Paragraph after the Failure model table
 
-Replace:
+Replace the paragraph after the Failure model table, under `## Failure model`:
 
 The readings, `sleep`, `parts`, and `weekday` cannot fail:
 

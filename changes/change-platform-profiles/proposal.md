@@ -83,9 +83,8 @@ This change is the central classification that `change-math-entropy` and the
 future host-module chapters refer to. It does not depend on the language
 specification changing.
 
-The proposal-stage rename to `Proposed` is a separate commit (`d9ac21a`)
-already on `main`; this change only adds its index row, not the workflow
-wording.
+The proposal-stage rename to `Proposed` is a separate commit already on
+`main`; this change only adds its index row, not the workflow wording.
 
 ## Deltas
 
