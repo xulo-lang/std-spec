@@ -14,7 +14,7 @@ The enforcement points match the language specification's
 |----------|-------------|--------|
 | a manifest dependency whose path name is `std` | the package manager | manifest error before checking |
 | a root-level `mod std` (file-backed or inline) | the language | `E0114` |
-| a `use`/`pub use` binding whose local name is `std`, in any module | the language | `E0114` |
+| a `use`/`pub use` binding whose local name is `std`, in any module (except the bare `use std;`, which is `E0607`) | the language | `E0114` |
 
 The remaining §2.4 bullet is unchanged: a package or root module named `math`
 still shadows the bare `math`, and `std::math::…` still names the built-in
@@ -62,6 +62,10 @@ Rejected.
   the repair.
 - The `math`/`json`/`net` shadowing behaviour and the `E0607` hints in §2.5 are
   unchanged.
+- `use std;` keeps its own diagnostic: it names the root, which has no members,
+  so it stays `E0607` (§2.3). `E0114` applies only when a `use` gives the name
+  `std` to another module or member; the chapter states the precedence so the
+  two rules do not overlap.
 - No member, signature, capability, or version change; the manifest and the
   header rules are the language specification's, and the package manager
   implements the manifest half.

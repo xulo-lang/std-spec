@@ -1,6 +1,6 @@
 # Change Reserved `std` Root
 
-**Status:** proposed · **Date:** 2026-12-04 · **Affects:**
+**Status:** accepted · **Date:** 2026-12-04 · **Affects:**
 `modules/README.md`, `changes/README.md`
 
 ## Summary
@@ -16,14 +16,14 @@ This change removes the shadowing of `std`:
 - a manifest MUST NOT map a dependency to the path name `std`; the package
   manager reports that as a manifest error;
 - a root-level `mod std` and any `use`/`pub use` binding whose local name is
-  `std` are rejected by the language (`E0114`, proposed in the language
-  specification);
+  `std` are rejected by the language (`E0114`, accepted in the language
+  specification as `add-reserved-std-root`, spec `364a117`);
 - shadowing every other name — `math`, `json`, `net`, … — is unchanged.
 
 `std` therefore always resolves to the built-in tree when the standard library
-is available. The change is confined to §2.4 and the §2.5 lead-in that refers
-to an "unshadowed program"; the module list, members, signatures, and
-capability model are untouched.
+is available. The change is confined to §2.4, the §2.5 lead-in that refers to
+an "unshadowed program", and the parenthetical in the well-formedness summary;
+the module list, members, signatures, and capability model are untouched.
 
 ## Motivation
 

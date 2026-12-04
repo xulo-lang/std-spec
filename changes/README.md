@@ -103,7 +103,6 @@ never a version number or an implementation detail.
 
 | Change | Status | Summary |
 |--------|--------|---------|
-| [change-reserved-std-root/](change-reserved-std-root/proposal.md) | proposed | `std` cannot be shadowed: a manifest path name `std`, a root-level `mod std`, and a `use` binding named `std` are rejected, so the resolver always falls through to the built-in tree; the `math`/`json`/`net` shadowing rule is unchanged. |
 
 ## Archived
 
@@ -112,6 +111,7 @@ Accepted and rejected changes leave the index above and are kept in
 
 | Change | Status | Summary |
 |--------|--------|---------|
+| [archive/change-reserved-std-root/](archive/change-reserved-std-root/proposal.md) | accepted | `std` cannot be shadowed: a manifest path name `std`, a root-level `mod std`, and a `use` binding named `std` are rejected, so the resolver always falls through to the built-in tree; the `math`/`json`/`net` shadowing rule is unchanged; §2.4 and the §2.5 lead-in of `modules/README.md` are updated. |
 | [archive/add-signature-manifest/](archive/add-signature-manifest/proposal.md) | accepted | Adds `signature-manifest.toml` as the machine-readable member surface and a validation script; covers all thirteen modules' constants and functions with module-level capabilities for host modules and a member-level `entropy` gate (type members deferred); adds §1.4, the document-map row, and the index note; no member, signature, or checker change. |
 | [archive/change-platform-profiles/](archive/change-platform-profiles/proposal.md) | accepted | The module inventory gains a pure/host classification and a capability table (`clock`, `entropy`, `fs`, `io`, `net`, `os`, `process`) assigning every `std::os` member; host modules are gated as wholes, `std::http` uses `clock` optionally, and §5.5 distinguishes portability from availability; `os.md`/`time.md` total claims are qualified by capability availability. |
 | [archive/change-math-entropy/](archive/change-math-entropy/proposal.md) | accepted | `std::math::random` and `random_int` take their seed from the platform `entropy` capability; a host uses system entropy, a port may supply a fixed seed or hardware source, and a target with neither does not provide the members (a toolchain availability error); the module preamble and the `Failure model` `Total` row are adjusted; signatures and the `lo > hi` failure are unchanged. |

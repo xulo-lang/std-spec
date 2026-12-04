@@ -21,6 +21,11 @@ The package manager reports the manifest error before checking begins. The
 resolver's last step is therefore always the built-in tree, and `std::…` always
 denotes the standard library when the standard library is available.
 
+One import keeps its own code: `use std;` names the root itself, not another
+module or member under a `std` local name, so its failure is `E0607` (§ 2.3).
+`E0114` applies when a `use` gives the name `std` to another module or member —
+`use std::math as std`, `use dep::std`, or a glob that contributes `std`.
+
 ### 2.5 Spellings that are rejected
 
 `std` members are named only through `std`. When the head is not shadowed
@@ -45,3 +50,13 @@ the prelude, and `Task::…` remains valid spelling.
 A user type, enum, or trait with one of these names takes the spelling for
 itself first, exactly as in § 2.4: the rejection is for heads that resolve to
 nothing else.
+
+## Well-formedness summary
+
+In the table, replace the row:
+
+| bare module head; capital namespace head (unshadowed) | `E0607` | `fs::read("a")` · `Math::PI` |
+
+with:
+
+| bare module head; capital namespace head (when the head is not shadowed) | `E0607` | `fs::read("a")` · `Math::PI` |

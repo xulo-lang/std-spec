@@ -151,20 +151,29 @@ without the ambiguity.
 
 For a bare head the resolver tries, in order: **bindings in scope** (namespaces
 and aliases from `use`), **manifest packages**, the **root modules of the
-program**, and only then the **built-in `std` tree**. Two consequences:
+program**, and only then the **built-in `std` tree**. One consequence:
 
 - A program that declares a package or root module named `math`, `json`,
   `net`, … shadows the bare spelling, and `math::floor(…)` is legal *for that
   program* — it names their module, not `std::math`. The shadow does not
   change `std::math::…`.
-- A program that declares a package named `std` shadows the built-in root
-  entirely; such a program does not reach the standard library through
-  `std::`.
+
+`std` itself has no shadow: a manifest MUST NOT map a dependency to the path
+name `std`, a root-level `mod std` is rejected by the language (`E0114`), and a
+`use` or `pub use` binding whose local name is `std` is rejected the same way.
+The package manager reports the manifest error before checking begins. The
+resolver's last step is therefore always the built-in tree, and `std::…` always
+denotes the standard library when the standard library is available.
+
+One import keeps its own code: `use std;` names the root itself, not another
+module or member under a `std` local name, so its failure is `E0607` (§ 2.3).
+`E0114` applies when a `use` gives the name `std` to another module or member —
+`use std::math as std`, `use dep::std`, or a glob that contributes `std`.
 
 ### 2.5 Spellings that are rejected
 
-`std` members are named only through `std`. Against an unshadowed program,
-these are errors (`E0607`), each hinting at the qualified spelling:
+`std` members are named only through `std`. When the head is not shadowed
+(§ 2.4), these are errors (`E0607`), each hinting at the qualified spelling:
 
 ```xulo
 math::floor(3.7)         // error[E0607]: `math` lives under `std`: use `std::math::floor`
@@ -272,7 +281,7 @@ function, against the signature this specification gives it:
 | Rule | Code | Example |
 |------|------|---------|
 | `std` or a module path used as a value or callee | `E0607` | `let s = std;` · `std::math(1)` |
-| bare module head; capital namespace head (unshadowed) | `E0607` | `fs::read("a")` · `Math::PI` |
+| bare module head; capital namespace head (when the head is not shadowed) | `E0607` | `fs::read("a")` · `Math::PI` |
 | unknown module under `std` | `E0607` | `use std::foo;` · `std::foo::x()` |
 | unknown member under `std` | `E0601` | `std::json::dumps(…)` · `use std::math::nope;` |
 | a `std::regex` type in expression position with no binding | `E0101` | `RegExp::compile("a")` with no `use std::regex::…` (see [`regex.md`](regex.md)) |
