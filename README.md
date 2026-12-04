@@ -1,6 +1,6 @@
 # Xulo Standard Library Specification
 
-**Status:** Draft
+**Status:** Active
 **Version:** 0.1.0
 **Date:** 2026-10-24
 **Language:** English
@@ -157,7 +157,7 @@ text, and where it and a module chapter disagree, the chapter governs.
 
 ## 2. Status and Versioning
 
-This document is a **draft**. A chapter that exists is intended to be
+This document is not yet frozen. A chapter that exists is intended to be
 complete and internally consistent, but the specification as a whole has not
 been frozen.
 
@@ -174,7 +174,7 @@ of this document is written against a stated language specification version:
 
 | std spec | language spec | reference implementation |
 |----------|---------------|--------------------------|
-| 0.1.x | 0.1.x (draft, [xulo-lang/spec](https://github.com/xulo-lang/spec)) | xulo-lang/xulo @ `08f6556` |
+| 0.1.x | 0.1.x (active, [xulo-lang/spec](https://github.com/xulo-lang/spec)) | xulo-lang/xulo @ `08f6556` |
 
 ## 3. Normative Conventions
 
