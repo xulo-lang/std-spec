@@ -1,6 +1,6 @@
 # Change Platform Profiles
 
-**Status:** review · **Date:** 2026-12-04 · **Affects:**
+**Status:** accepted · **Date:** 2026-12-04 · **Affects:**
 `modules/README.md`, `modules/os.md`, `modules/time.md`, `changes/README.md`
 
 ## Summary

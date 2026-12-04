@@ -103,7 +103,6 @@ never a version number or an implementation detail.
 
 | Change | Status | Summary |
 |--------|--------|---------|
-| [change-platform-profiles/](change-platform-profiles/proposal.md) | review | The module inventory gains a pure/host classification and a capability table (`clock`, `entropy`, `fs`, `io`, `net`, `os`, `process`) assigning every `std::os` member; host modules are gated as wholes, `std::http` uses `clock` optionally, and §5.5 distinguishes portability from availability; `os.md`/`time.md` total claims are qualified by capability availability. |
 
 ## Archived
 
@@ -112,5 +111,6 @@ Accepted and rejected changes leave the index above and are kept in
 
 | Change | Status | Summary |
 |--------|--------|---------|
+| [archive/change-platform-profiles/](archive/change-platform-profiles/proposal.md) | accepted | The module inventory gains a pure/host classification and a capability table (`clock`, `entropy`, `fs`, `io`, `net`, `os`, `process`) assigning every `std::os` member; host modules are gated as wholes, `std::http` uses `clock` optionally, and §5.5 distinguishes portability from availability; `os.md`/`time.md` total claims are qualified by capability availability. |
 | [archive/change-math-entropy/](archive/change-math-entropy/proposal.md) | accepted | `std::math::random` and `random_int` take their seed from the platform `entropy` capability; a host uses system entropy, a port may supply a fixed seed or hardware source, and a target with neither does not provide the members (a toolchain availability error); the module preamble and the `Failure model` `Total` row are adjusted; signatures and the `lo > hi` failure are unchanged. |
 | [archive/change-fmt-display-dispatch/](archive/change-fmt-display-dispatch/proposal.md) | accepted | `%v`/`%s` become a `Display`/`Debug` consumer under the directive's `Format`; precision and `#` hand off to user implementations; fixed-bit values join the integer/float verbs |

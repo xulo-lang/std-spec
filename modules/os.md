@@ -3,8 +3,9 @@
 `std::os` holds the small surface a program needs to talk to the operating
 system it runs on: the environment, the current working directory, well-known
 host directories, and process and host identity. Its fallible members report
-failure in the `Result` slot; `pid`, `platform`, `arch`, `tmp_dir`, and
-`cpu_count` are total and never fail. The module is host-dependent — which
+failure in the `Result` slot; on a target that provides the module's
+capabilities, `pid`, `platform`, `arch`, `tmp_dir`, and `cpu_count` are total
+and never fail. The module is host-dependent — which
 variables exist, which directory is current or temporary, and which strings
 `platform`/`arch` yield depend on the host
 ([`README.md`](README.md) § 5.5).
@@ -141,10 +142,11 @@ match std::os::home_dir() {
 | `std::os::exec_path` | `fn(): Result<string, Error>` | the executable the host started for this process |
 | `std::os::cpu_count` | `fn(): number` | the logical processors available to the process |
 
-- `pid`, `platform`, `arch`, and `cpu_count` are total: every process has an
-  id, a running program is always on one OS family and one CPU architecture,
-  and a host always presents at least one execution context. They never
-  return `Result` and never `null`, and `cpu_count` is never `0`.
+- On a target that provides the module's capabilities, `pid`, `platform`,
+  `arch`, and `cpu_count` are total: every process has an id, a running
+  program is always on one OS family and one CPU architecture, and a host
+  always presents at least one execution context. They never return `Result`
+  and never `null`, and `cpu_count` is never `0`.
 - `pid`, `platform`, and `arch` are drawn from the host and do not change
   during the process's lifetime. `host_name` and `user_name` are `Err` when
   the host will not say — no name configured, no account behind the process,
@@ -184,13 +186,19 @@ match std::os::host_name() {
 | Kind | Members |
 |------|---------|
 | Fallible (`Result`) | `getenv` (value not valid UTF-8); `setenv` (empty name, `=` in name, NUL in name or value); `unsetenv` (empty name, `=` in name, NUL in name); `cwd` (host error); `chdir` (path not enterable); `home_dir` (variable unset, empty, or unreadable); `host_name`, `user_name` (host error); `exec_path` (host will not report the executable) |
-| Total | `pid`, `platform`, `arch`, `tmp_dir`, `cpu_count` |
+| Total (where available) | `pid`, `platform`, `arch`, `tmp_dir`, `cpu_count` |
 | Absence | `getenv` → `Ok(null)` when the variable is unset — the `std::os` row of [`README.md`](README.md) § 5.2 |
 | Runtime failure | none |
 
+Availability is a build-time property. `std::os` requires the union `{os, fs}`:
+a target without either capability does not provide the module, even for the
+members that use only one of the two. The total members are total on a target
+that provides it.
+
 No `std::os` member stops the program on the program's own inputs: the nine
 fallible members answer every bad name, unreadable value, and unenterable
-path with `Err`, and the five total ones answer every call.
+path with `Err`, and on a target that provides the module's capabilities, the
+five total ones answer every call.
 
 ## Checked call examples
 

@@ -4,12 +4,14 @@
 constants and no types — two wall-clock readings, two monotonic readings,
 `sleep`, the one member of the whole library that returns a task, and five
 members that render a timestamp as ISO 8601 text, read one back, and expose
-its date fields. The readings and the calendar are total; `parse` is fallible
-and `format` and `from_parts` state argument domains (Failure model). The
-contract is host-independent ([`README.md`](README.md) § 5.5): the readings
-come from the host, but the units, the epoch, the monotonicity guarantee, and
-the UTC calendar are fixed here — the same timestamp renders, parses, and
-decomposes identically on every machine.
+its date fields. On a target that provides `clock`, the readings and the calendar are total;
+`parse` is fallible and `format` and `from_parts` state argument domains
+(Failure model). The module is host and requires `clock`; availability is a
+build-time property. Where the module is available, the contract is
+host-independent ([`README.md`](README.md) § 5.5): the readings come from the
+host, but the units, the epoch, the monotonicity guarantee, and the UTC calendar
+are fixed here — the same timestamp renders, parses, and decomposes identically
+on every machine.
 
 Units are milliseconds for `now`, `monotonic`, and `sleep`, and nanoseconds
 for the members whose name ends in `_nanos`; the unit is part of each member's
@@ -197,11 +199,12 @@ is semantics (§ 5.5, § 5.7), not timings.
 
 | Kind | Members |
 |------|---------|
-| Total | `now`, `now_nanos`, `monotonic`, `monotonic_nanos`, `sleep`, `parts`, `weekday` |
+| Total (where available) | `now`, `now_nanos`, `monotonic`, `monotonic_nanos`, `sleep`, `parts`, `weekday` |
 | Fallible (`Result`) | `parse` — `Result<u64, Error>`, the built-in error |
 | Runtime failure | `format` with `ms` past `9999-12-31T23:59:59.999Z`; `from_parts` with fields outside the calendar or before the Unix epoch |
 
-The readings, `sleep`, `parts`, and `weekday` cannot fail: there is no
+On a target that provides `clock`, the readings, `sleep`, `parts`, and
+`weekday` cannot fail: there is no
 absence in this module, and `sleep`'s clamping of an oversized delay is a
 settling guarantee, not a failure. `parse` is the module's only fallible
 member, and its `Err` carries the **built-in** `Error` — the default rule,
