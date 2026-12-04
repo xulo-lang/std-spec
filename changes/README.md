@@ -103,7 +103,6 @@ never a version number or an implementation detail.
 
 | Change | Status | Summary |
 |--------|--------|---------|
-| [add-signature-manifest/](add-signature-manifest/proposal.md) | review | Adds `signature-manifest.toml` as the machine-readable member surface and a validation script; covers all thirteen modules' constants and functions with module-level capabilities for host modules and a member-level `entropy` gate (type members deferred); adds §1.4, the document-map row, and the index note; no member, signature, or checker change. |
 
 ## Archived
 
@@ -112,6 +111,7 @@ Accepted and rejected changes leave the index above and are kept in
 
 | Change | Status | Summary |
 |--------|--------|---------|
+| [archive/add-signature-manifest/](archive/add-signature-manifest/proposal.md) | accepted | Adds `signature-manifest.toml` as the machine-readable member surface and a validation script; covers all thirteen modules' constants and functions with module-level capabilities for host modules and a member-level `entropy` gate (type members deferred); adds §1.4, the document-map row, and the index note; no member, signature, or checker change. |
 | [archive/change-platform-profiles/](archive/change-platform-profiles/proposal.md) | accepted | The module inventory gains a pure/host classification and a capability table (`clock`, `entropy`, `fs`, `io`, `net`, `os`, `process`) assigning every `std::os` member; host modules are gated as wholes, `std::http` uses `clock` optionally, and §5.5 distinguishes portability from availability; `os.md`/`time.md` total claims are qualified by capability availability. |
 | [archive/change-math-entropy/](archive/change-math-entropy/proposal.md) | accepted | `std::math::random` and `random_int` take their seed from the platform `entropy` capability; a host uses system entropy, a port may supply a fixed seed or hardware source, and a target with neither does not provide the members (a toolchain availability error); the module preamble and the `Failure model` `Total` row are adjusted; signatures and the `lo > hi` failure are unchanged. |
 | [archive/change-fmt-display-dispatch/](archive/change-fmt-display-dispatch/proposal.md) | accepted | `%v`/`%s` become a `Display`/`Debug` consumer under the directive's `Format`; precision and `#` hand off to user implementations; fixed-bit values join the integer/float verbs |

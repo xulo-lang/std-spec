@@ -141,6 +141,20 @@ work for the compiler, not for this document):
 | `std::regex` reachability — unimported types in annotation position, aliased types (`use std::regex::RegExp as R;` then `R::compile(…)`) | all three types resolve in annotations without an import; an alias behaves like any other binding; the diagnostics the tables state | only `RegexMatch` resolves unimported; an aliased type does not answer `::compile`; regex path rejections report the coarse `E0003` |
 | `std::net` member spelling | `tcp_listen` `tcp_connect` `tcp_accept` `sock_read` `sock_write` `sock_shutdown` `sock_shutdown_write` `sock_close` `sock_local_addr` `sock_peer_addr` (snake_case, per [`names.md`](xulo-spec/names.md)) | matches — the registration already uses these spellings |
 
+### 1.4 Signature manifest
+
+`signature-manifest.toml` is the machine-readable form of the member surface:
+every module and every constant and function signature this specification
+defines. It is the source a checker consumes; `signature-index.md` is validated
+against it. A signature change edits the manifest and updates the index.
+
+Type members' own member lists (`RegExp`, `Server`, `Command`, …) remain
+defined by their chapters; their type names may appear in function signatures.
+A later change adds their member rows.
+
+The manifest is a tooling artifact, not a chapter: it carries no new normative
+text, and where it and a module chapter disagree, the chapter governs.
+
 ## 2. Status and Versioning
 
 This document is a **draft**. A chapter that exists is intended to be
@@ -222,6 +236,7 @@ Additional conventions:
 | [`modules/fmt.md`](modules/fmt.md) | `std::fmt` — formatted text from a template and values: verbs, flags, width, and precision |
 | [`modules/hint.md`](modules/hint.md) | `std::hint` — identity, branch-prediction, and spin-wait hints |
 | [`signature-index.md`](signature-index.md) | Every member in one alphabetical index |
+| [`signature-manifest.toml`](signature-manifest.toml) | Machine-readable member surface; validated against `signature-index.md` |
 | [`changes/`](changes/README.md) | Incremental change proposals (OpenSpec style) |
 
 ## 5. Terminology

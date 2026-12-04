@@ -11,6 +11,10 @@ Notation: [`README.md`](README.md) § 3.4 — `T?` optional, `T | U` union,
 the built-in result, `{ f: T, … }` a structural object, `never` a call that
 returns no value at all.
 
+`signature-manifest.toml` is the machine-readable counterpart of this index;
+the two are validated against each other. A signature change edits the manifest
+and updates this index.
+
 | Member | Signature | Module |
 |--------|-----------|--------|
 | `abs` | `fn(x: number): number` | `std::math` |

@@ -72,6 +72,7 @@ optional_capabilities = ["clock"]
 | `member.optional_tail` | how many trailing parameters may be omitted (default 0) |
 | `member.capability` | a member-level capability inside a pure module, e.g. `entropy` |
 | `member.generics` | type variables the member introduces, e.g. `["T"]` |
+| `member.face` | whether the member is in the module's glob face (default true) |
 
 Host modules are gated as wholes (`modules/README.md` § 1.1), so their
 capabilities live on the module: `std::time` is `["clock"]`, `std::fs`
@@ -85,8 +86,8 @@ member: `std::math` stays `pure`, and `random`/`random_int` carry
 
 `type`, `params`, and `ret` use the signature notation of `README.md` § 3.4:
 
-- base: `bool`, `string`, `int`, `float`, `number`, `u64`, `unit`, `never`,
-  `any`, `unknown`, `Error`;
+- base: `bool`, `string`, `int`, `float`, `number`, `u8`, `u64`, `unit`,
+  `never`, `any`, `unknown`, `Error`;
 - nullable: `T?`;
 - generic: `List<T>`, `Result<T, E>`, `Task<T>`;
 - named std types: `Response`, `Server`, `Child`, `Command`, `RegExp`,
@@ -101,6 +102,9 @@ member: `std::math` stays `pure`, and `random`/`random_int` carry
 `black_box` is `generics = ["T"]`, `params = ["T"]`, `ret = "T"`. `spin_loop`
 is `params = []`, `ret = "unit"`. `never` is used by `std::process::exit`; it
 is part of the vocabulary.
+
+`print` and `println` are `face = false`: `std::io` exports them, but the glob
+face excludes them because their names belong to the prelude intrinsics.
 
 ## Optional parameters
 
@@ -146,7 +150,8 @@ configured. It parses `signature-index.md` and `signature-manifest.toml`:
    `member.capability` with the § 1.1 member rows.
 7. Check that each of the last `optional_tail` parameters carries an `=`
    default in the index; the value may be `null`, `0`, or `[]`.
-8. Skip type members; they are out of the first version.
+8. Compare `member.face` with the index's `(not in the face)` note.
+9. Skip type members; they are out of the first version.
 
 The validator does not compare parameter names, the literal default value, or
 prose.

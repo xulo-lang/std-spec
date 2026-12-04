@@ -1,0 +1,893 @@
+version = 1
+
+[[module]]
+name = "math"
+profile = "pure"
+
+[[module.member]]
+name = "E"
+kind = "const"
+type = "float"
+
+[[module.member]]
+name = "INFINITY"
+kind = "const"
+type = "float"
+
+[[module.member]]
+name = "NAN"
+kind = "const"
+type = "float"
+
+[[module.member]]
+name = "PI"
+kind = "const"
+type = "float"
+
+[[module.member]]
+name = "TAU"
+kind = "const"
+type = "float"
+
+[[module.member]]
+name = "abs"
+kind = "fn"
+params = ["number"]
+ret = "number"
+
+[[module.member]]
+name = "acos"
+kind = "fn"
+params = ["float"]
+ret = "float"
+
+[[module.member]]
+name = "asin"
+kind = "fn"
+params = ["float"]
+ret = "float"
+
+[[module.member]]
+name = "atan"
+kind = "fn"
+params = ["float"]
+ret = "float"
+
+[[module.member]]
+name = "atan2"
+kind = "fn"
+params = ["float", "float"]
+ret = "float"
+
+[[module.member]]
+name = "cbrt"
+kind = "fn"
+params = ["float"]
+ret = "float"
+
+[[module.member]]
+name = "ceil"
+kind = "fn"
+params = ["float"]
+ret = "int"
+
+[[module.member]]
+name = "clamp"
+kind = "fn"
+params = ["number", "number", "number"]
+ret = "number"
+
+[[module.member]]
+name = "cos"
+kind = "fn"
+params = ["float"]
+ret = "float"
+
+[[module.member]]
+name = "count_leading_zeros"
+kind = "fn"
+params = ["int"]
+ret = "int"
+
+[[module.member]]
+name = "count_trailing_zeros"
+kind = "fn"
+params = ["int"]
+ret = "int"
+
+[[module.member]]
+name = "exp"
+kind = "fn"
+params = ["float"]
+ret = "float"
+
+[[module.member]]
+name = "expm1"
+kind = "fn"
+params = ["float"]
+ret = "float"
+
+[[module.member]]
+name = "floor"
+kind = "fn"
+params = ["float"]
+ret = "int"
+
+[[module.member]]
+name = "hypot"
+kind = "fn"
+params = ["float", "float"]
+ret = "float"
+
+[[module.member]]
+name = "log"
+kind = "fn"
+params = ["float"]
+ret = "float"
+
+[[module.member]]
+name = "log10"
+kind = "fn"
+params = ["float"]
+ret = "float"
+
+[[module.member]]
+name = "log1p"
+kind = "fn"
+params = ["float"]
+ret = "float"
+
+[[module.member]]
+name = "log2"
+kind = "fn"
+params = ["float"]
+ret = "float"
+
+[[module.member]]
+name = "max"
+kind = "fn"
+params = ["number", "number"]
+ret = "number"
+
+[[module.member]]
+name = "min"
+kind = "fn"
+params = ["number", "number"]
+ret = "number"
+
+[[module.member]]
+name = "pop_count"
+kind = "fn"
+params = ["int"]
+ret = "int"
+
+[[module.member]]
+name = "pow"
+kind = "fn"
+params = ["float", "float"]
+ret = "float"
+
+[[module.member]]
+name = "random"
+kind = "fn"
+params = []
+ret = "float"
+capability = "entropy"
+
+[[module.member]]
+name = "random_int"
+kind = "fn"
+params = ["int", "int"]
+ret = "int"
+capability = "entropy"
+
+[[module.member]]
+name = "rotate_left"
+kind = "fn"
+params = ["int", "u64"]
+ret = "int"
+
+[[module.member]]
+name = "rotate_right"
+kind = "fn"
+params = ["int", "u64"]
+ret = "int"
+
+[[module.member]]
+name = "round"
+kind = "fn"
+params = ["float"]
+ret = "int"
+
+[[module.member]]
+name = "sign"
+kind = "fn"
+params = ["number"]
+ret = "number"
+
+[[module.member]]
+name = "sin"
+kind = "fn"
+params = ["float"]
+ret = "float"
+
+[[module.member]]
+name = "sqrt"
+kind = "fn"
+params = ["float"]
+ret = "float"
+
+[[module.member]]
+name = "tan"
+kind = "fn"
+params = ["float"]
+ret = "float"
+
+[[module.member]]
+name = "to_fixed"
+kind = "fn"
+params = ["float", "int"]
+ret = "string"
+
+[[module.member]]
+name = "trunc"
+kind = "fn"
+params = ["float"]
+ret = "int"
+
+[[module.member]]
+name = "wrapping_add"
+kind = "fn"
+params = ["int", "int"]
+ret = "int"
+
+[[module.member]]
+name = "wrapping_mul"
+kind = "fn"
+params = ["int", "int"]
+ret = "int"
+
+[[module.member]]
+name = "wrapping_sub"
+kind = "fn"
+params = ["int", "int"]
+ret = "int"
+
+[[module]]
+name = "time"
+profile = "host"
+capabilities = ["clock"]
+
+[[module.member]]
+name = "format"
+kind = "fn"
+params = ["u64"]
+ret = "string"
+
+[[module.member]]
+name = "from_parts"
+kind = "fn"
+params = ["int", "int", "int", "int", "int", "int", "int"]
+ret = "u64"
+optional_tail = 4
+
+[[module.member]]
+name = "monotonic"
+kind = "fn"
+params = []
+ret = "u64"
+
+[[module.member]]
+name = "monotonic_nanos"
+kind = "fn"
+params = []
+ret = "u64"
+
+[[module.member]]
+name = "now"
+kind = "fn"
+params = []
+ret = "u64"
+
+[[module.member]]
+name = "now_nanos"
+kind = "fn"
+params = []
+ret = "u64"
+
+[[module.member]]
+name = "parse"
+kind = "fn"
+params = ["string"]
+ret = "Result<u64, Error>"
+
+[[module.member]]
+name = "parts"
+kind = "fn"
+params = ["u64"]
+ret = "{ year: int, month: int, day: int, hour: int, minute: int, second: int, millisecond: int }"
+
+[[module.member]]
+name = "sleep"
+kind = "fn"
+params = ["u64"]
+ret = "Task<unit>"
+
+[[module.member]]
+name = "weekday"
+kind = "fn"
+params = ["u64"]
+ret = "int"
+
+[[module]]
+name = "io"
+profile = "host"
+capabilities = ["io"]
+
+[[module.member]]
+name = "eprint"
+kind = "fn"
+params = ["string"]
+ret = "Result<unit, Error>"
+
+[[module.member]]
+name = "eprintln"
+kind = "fn"
+params = ["string"]
+ret = "Result<unit, Error>"
+
+[[module.member]]
+name = "flush"
+kind = "fn"
+params = []
+ret = "Result<unit, Error>"
+
+[[module.member]]
+name = "print"
+kind = "fn"
+params = ["string"]
+ret = "Result<unit, Error>"
+face = false
+
+[[module.member]]
+name = "println"
+kind = "fn"
+params = ["string"]
+ret = "Result<unit, Error>"
+face = false
+
+[[module.member]]
+name = "read"
+kind = "fn"
+params = []
+ret = "Result<string, Error>"
+
+[[module.member]]
+name = "read_line"
+kind = "fn"
+params = []
+ret = "Result<string?, Error>"
+
+[[module.member]]
+name = "read_n"
+kind = "fn"
+params = ["number"]
+ret = "Result<string?, Error>"
+
+[[module.member]]
+name = "stdin_is_tty"
+kind = "fn"
+params = []
+ret = "bool"
+
+[[module.member]]
+name = "stdout_is_tty"
+kind = "fn"
+params = []
+ret = "bool"
+
+[[module]]
+name = "fs"
+profile = "host"
+capabilities = ["fs"]
+
+[[module.member]]
+name = "append"
+kind = "fn"
+params = ["string", "string"]
+ret = "Result<unit, Error>"
+
+[[module.member]]
+name = "append_bytes"
+kind = "fn"
+params = ["string", "List<u8>"]
+ret = "Result<unit, Error>"
+
+[[module.member]]
+name = "copy"
+kind = "fn"
+params = ["string", "string"]
+ret = "Result<unit, Error>"
+
+[[module.member]]
+name = "create_new"
+kind = "fn"
+params = ["string", "string"]
+ret = "Result<unit, Error>"
+
+[[module.member]]
+name = "exists"
+kind = "fn"
+params = ["string"]
+ret = "bool"
+
+[[module.member]]
+name = "mkdir"
+kind = "fn"
+params = ["string"]
+ret = "Result<unit, Error>"
+
+[[module.member]]
+name = "read"
+kind = "fn"
+params = ["string"]
+ret = "Result<string, Error>"
+
+[[module.member]]
+name = "read_bytes"
+kind = "fn"
+params = ["string"]
+ret = "Result<List<u8>, Error>"
+
+[[module.member]]
+name = "read_dir"
+kind = "fn"
+params = ["string"]
+ret = "Result<List<string>, Error>"
+
+[[module.member]]
+name = "realpath"
+kind = "fn"
+params = ["string"]
+ret = "Result<string, Error>"
+
+[[module.member]]
+name = "remove"
+kind = "fn"
+params = ["string"]
+ret = "Result<unit, Error>"
+
+[[module.member]]
+name = "remove_dir"
+kind = "fn"
+params = ["string"]
+ret = "Result<unit, Error>"
+
+[[module.member]]
+name = "rename"
+kind = "fn"
+params = ["string", "string"]
+ret = "Result<unit, Error>"
+
+[[module.member]]
+name = "set_mode"
+kind = "fn"
+params = ["string", "number"]
+ret = "Result<unit, Error>"
+
+[[module.member]]
+name = "set_times"
+kind = "fn"
+params = ["string", "u64"]
+ret = "Result<unit, Error>"
+
+[[module.member]]
+name = "stat"
+kind = "fn"
+params = ["string"]
+ret = "Result<{ kind: string, size: number, modified: u64, mode: number }, Error>"
+
+[[module.member]]
+name = "temp_dir"
+kind = "fn"
+params = ["string?"]
+ret = "Result<string, Error>"
+optional_tail = 1
+
+[[module.member]]
+name = "temp_dir_in"
+kind = "fn"
+params = ["string", "string?"]
+ret = "Result<string, Error>"
+optional_tail = 1
+
+[[module.member]]
+name = "temp_file"
+kind = "fn"
+params = ["string?"]
+ret = "Result<string, Error>"
+optional_tail = 1
+
+[[module.member]]
+name = "temp_file_in"
+kind = "fn"
+params = ["string", "string?"]
+ret = "Result<string, Error>"
+optional_tail = 1
+
+[[module.member]]
+name = "touch"
+kind = "fn"
+params = ["string"]
+ret = "Result<unit, Error>"
+
+[[module.member]]
+name = "walk"
+kind = "fn"
+params = ["string"]
+ret = "Result<List<string>, Error>"
+
+[[module.member]]
+name = "write"
+kind = "fn"
+params = ["string", "string"]
+ret = "Result<unit, Error>"
+
+[[module.member]]
+name = "write_bytes"
+kind = "fn"
+params = ["string", "List<u8>"]
+ret = "Result<unit, Error>"
+
+[[module]]
+name = "path"
+profile = "pure"
+
+[[module.member]]
+name = "basename"
+kind = "fn"
+params = ["string"]
+ret = "string"
+
+[[module.member]]
+name = "dirname"
+kind = "fn"
+params = ["string"]
+ret = "string"
+
+[[module.member]]
+name = "ext"
+kind = "fn"
+params = ["string"]
+ret = "string"
+
+[[module.member]]
+name = "is_absolute"
+kind = "fn"
+params = ["string"]
+ret = "bool"
+
+[[module.member]]
+name = "join"
+kind = "fn"
+params = ["string", "string"]
+ret = "string"
+
+[[module.member]]
+name = "normalize"
+kind = "fn"
+params = ["string"]
+ret = "string"
+
+[[module.member]]
+name = "relative"
+kind = "fn"
+params = ["string", "string"]
+ret = "string?"
+
+[[module.member]]
+name = "split"
+kind = "fn"
+params = ["string"]
+ret = "{ dir: string, base: string, ext: string }"
+
+[[module.member]]
+name = "stem"
+kind = "fn"
+params = ["string"]
+ret = "string"
+
+[[module.member]]
+name = "with_ext"
+kind = "fn"
+params = ["string", "string"]
+ret = "string"
+
+[[module]]
+name = "os"
+profile = "host"
+capabilities = ["os", "fs"]
+
+[[module.member]]
+name = "arch"
+kind = "fn"
+params = []
+ret = "string"
+
+[[module.member]]
+name = "chdir"
+kind = "fn"
+params = ["string"]
+ret = "Result<unit, Error>"
+
+[[module.member]]
+name = "cpu_count"
+kind = "fn"
+params = []
+ret = "number"
+
+[[module.member]]
+name = "cwd"
+kind = "fn"
+params = []
+ret = "Result<string, Error>"
+
+[[module.member]]
+name = "exec_path"
+kind = "fn"
+params = []
+ret = "Result<string, Error>"
+
+[[module.member]]
+name = "getenv"
+kind = "fn"
+params = ["string"]
+ret = "Result<string?, Error>"
+
+[[module.member]]
+name = "home_dir"
+kind = "fn"
+params = []
+ret = "Result<string, Error>"
+
+[[module.member]]
+name = "host_name"
+kind = "fn"
+params = []
+ret = "Result<string, Error>"
+
+[[module.member]]
+name = "pid"
+kind = "fn"
+params = []
+ret = "number"
+
+[[module.member]]
+name = "platform"
+kind = "fn"
+params = []
+ret = "string"
+
+[[module.member]]
+name = "setenv"
+kind = "fn"
+params = ["string", "string"]
+ret = "Result<unit, Error>"
+
+[[module.member]]
+name = "tmp_dir"
+kind = "fn"
+params = []
+ret = "string"
+
+[[module.member]]
+name = "unsetenv"
+kind = "fn"
+params = ["string"]
+ret = "Result<unit, Error>"
+
+[[module.member]]
+name = "user_name"
+kind = "fn"
+params = []
+ret = "Result<string, Error>"
+
+[[module]]
+name = "net"
+profile = "host"
+capabilities = ["net"]
+
+[[module.member]]
+name = "sock_close"
+kind = "fn"
+params = ["number"]
+ret = "Result<unit, Error>"
+
+[[module.member]]
+name = "sock_local_addr"
+kind = "fn"
+params = ["number"]
+ret = "Result<string, Error>"
+
+[[module.member]]
+name = "sock_peer_addr"
+kind = "fn"
+params = ["number"]
+ret = "Result<string, Error>"
+
+[[module.member]]
+name = "sock_read"
+kind = "fn"
+params = ["number", "number", "u64?"]
+ret = "Result<string?, Error>"
+optional_tail = 1
+
+[[module.member]]
+name = "sock_shutdown"
+kind = "fn"
+params = ["number"]
+ret = "Result<unit, Error>"
+
+[[module.member]]
+name = "sock_shutdown_write"
+kind = "fn"
+params = ["number"]
+ret = "Result<unit, Error>"
+
+[[module.member]]
+name = "sock_write"
+kind = "fn"
+params = ["number", "string", "u64?"]
+ret = "Result<number, Error>"
+optional_tail = 1
+
+[[module.member]]
+name = "tcp_accept"
+kind = "fn"
+params = ["number", "u64?"]
+ret = "Result<number, Error>"
+optional_tail = 1
+
+[[module.member]]
+name = "tcp_connect"
+kind = "fn"
+params = ["string", "u64?"]
+ret = "Result<number, Error>"
+optional_tail = 1
+
+[[module.member]]
+name = "tcp_listen"
+kind = "fn"
+params = ["string"]
+ret = "Result<number, Error>"
+
+[[module]]
+name = "http"
+profile = "host"
+capabilities = ["net"]
+optional_capabilities = ["clock"]
+
+[[module.member]]
+name = "fetch"
+kind = "fn"
+params = ["string", "u64?"]
+ret = "Result<Response, Error>"
+optional_tail = 1
+
+[[module.member]]
+name = "listen"
+kind = "fn"
+params = ["string"]
+ret = "Result<Server, Error>"
+
+[[module.member]]
+name = "request"
+kind = "fn"
+params = ["string", "string", "List<{ name: string, value: string }>?", "string?", "u64?"]
+ret = "Result<Response, Error>"
+optional_tail = 3
+
+[[module]]
+name = "process"
+profile = "host"
+capabilities = ["process"]
+
+[[module.member]]
+name = "args"
+kind = "fn"
+params = []
+ret = "List<string>"
+
+[[module.member]]
+name = "exec"
+kind = "fn"
+params = ["string", "List<string>", "string?", "u64?"]
+ret = "Result<{ stdout: string, stderr: string, code: number }, Error>"
+optional_tail = 2
+
+[[module.member]]
+name = "exit"
+kind = "fn"
+params = ["number"]
+ret = "never"
+
+[[module.member]]
+name = "launch"
+kind = "fn"
+params = ["string", "string?", "u64?"]
+ret = "Result<Child, Error>"
+optional_tail = 2
+
+[[module.member]]
+name = "run"
+kind = "fn"
+params = ["string", "string?", "u64?"]
+ret = "Result<{ stdout: string, stderr: string, code: number }, Error>"
+optional_tail = 2
+
+[[module]]
+name = "json"
+profile = "pure"
+
+[[module.member]]
+name = "parse"
+kind = "fn"
+params = ["string"]
+ret = "Result<any, Error>"
+
+[[module.member]]
+name = "stringify"
+kind = "fn"
+params = ["any", "number?"]
+ret = "Result<string, Error>"
+optional_tail = 1
+
+[[module.member]]
+name = "valid"
+kind = "fn"
+params = ["string"]
+ret = "bool"
+
+[[module]]
+name = "regex"
+profile = "pure"
+
+[[module]]
+name = "fmt"
+profile = "pure"
+
+[[module.member]]
+name = "format"
+kind = "fn"
+params = ["string", "List<any>"]
+ret = "string"
+optional_tail = 1
+
+[[module]]
+name = "hint"
+profile = "pure"
+
+[[module.member]]
+name = "black_box"
+kind = "fn"
+params = ["T"]
+ret = "T"
+generics = ["T"]
+
+[[module.member]]
+name = "likely"
+kind = "fn"
+params = ["bool"]
+ret = "bool"
+
+[[module.member]]
+name = "spin_loop"
+kind = "fn"
+params = []
+ret = "unit"
+
+[[module.member]]
+name = "unlikely"
+kind = "fn"
+params = ["bool"]
+ret = "bool"

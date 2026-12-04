@@ -1,6 +1,6 @@
 # Add Signature Manifest
 
-**Status:** review · **Date:** 2026-12-04 · **Affects:**
+**Status:** accepted · **Date:** 2026-12-04 · **Affects:**
 `README.md`, `signature-index.md`, `changes/README.md`
 
 ## Summary
