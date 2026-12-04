@@ -103,7 +103,7 @@ never a version number or an implementation detail.
 
 | Change | Status | Summary |
 |--------|--------|---------|
-| [add-signature-manifest/](add-signature-manifest/proposal.md) | review | Adds `signature-manifest.toml` as the machine-readable member surface and a consistency check against `signature-index.md`; pilot over `std::math`, `std::json`, and `std::hint`; no member, signature, or checker change. |
+| [add-signature-manifest/](add-signature-manifest/proposal.md) | review | Adds `signature-manifest.toml` as the machine-readable member surface and a validation script; covers all thirteen modules' constants and functions (type members deferred); adds §1.4, the document-map row, and the index note; no member, signature, or checker change. |
 
 ## Archived
 

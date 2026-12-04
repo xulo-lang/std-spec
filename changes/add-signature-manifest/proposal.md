@@ -1,7 +1,7 @@
 # Add Signature Manifest
 
 **Status:** review · **Date:** 2026-12-04 · **Affects:**
-`README.md`, `changes/README.md`
+`README.md`, `signature-index.md`, `changes/README.md`
 
 ## Summary
 
@@ -17,8 +17,10 @@ It adds no member, signature, or normative behavior: it makes the existing
 surface machine-readable so the checker can consume one source instead of a
 hand-maintained copy.
 
-The first version is a pilot over `std::math`, `std::json`, and `std::hint`;
-the schema is extended to the remaining modules after it is reviewed.
+A pilot over `std::math`, `std::json`, and `std::hint` validates the schema.
+Acceptance requires the full manifest for all thirteen modules' constants and
+functions. Type members (`RegExp`, `Server`, `Command`, …) remain in their
+chapters and are added by a later change; the manifest does not claim them.
 
 ## Motivation
 
@@ -37,18 +39,19 @@ needs. A manifest can carry those fields explicitly.
 In scope:
 
 - `signature-manifest.toml` and its schema;
-- a pilot manifest for `std::math`, `std::json`, and `std::hint`;
-- a validation script or test that compares the manifest with
-  `signature-index.md`;
-- a `### 1.4 Signature manifest` section in `README.md`.
+- the full manifest for the thirteen modules' constants and functions;
+- a validation script at `tools/check-signature-manifest.py`;
+- `### 1.4 Signature manifest` and a `signature-manifest.toml` row in
+  `README.md` § 4;
+- a note in `signature-index.md` that it is validated against the manifest.
 
 Out of scope:
 
+- type members (`RegExp`, `Server`, `Command`, …) — a later change;
 - checker changes and the removal of the Rust tables — F3 Phases 2–4 in the
   implementation repository;
 - generating `signature-index.md` from the manifest (the first version
   validates; generation follows once the schema is stable);
-- type members beyond the pilot;
 - adding or changing a member, signature, or normative rule.
 
 ## Dependencies
@@ -63,8 +66,9 @@ This change does not add a language rule or a diagnostic.
 
 This is Phase 1 of the F3 design
 ([`docs/std-signature-manifest.md`](https://github.com/xulo-lang/xulo/blob/master/docs/std-signature-manifest.md))
-in the implementation repository. The checker generation phases are separate
-and must not land before the manifest is stable.
+in the implementation repository. The pilot is a schema milestone; the full
+manifest is the acceptance bar. The checker generation phases are separate and
+must not land before the manifest is stable.
 
 ## Deltas
 
