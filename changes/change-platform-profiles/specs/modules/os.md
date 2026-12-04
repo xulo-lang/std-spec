@@ -18,6 +18,23 @@ failure in the `Result` slot; on a target that provides the module's
 capabilities, `pid`, `platform`, `arch`, `tmp_dir`, and `cpu_count` are total
 and never fail. The module is host-dependent — which
 
+## Process and host identity
+
+Replace:
+
+- `pid`, `platform`, `arch`, and `cpu_count` are total: every process has an
+  id, a running program is always on one OS family and one CPU architecture,
+  and a host always presents at least one execution context. They never
+  return `Result` and never `null`, and `cpu_count` is never `0`.
+
+with:
+
+- On a target that provides the module's capabilities, `pid`, `platform`,
+  `arch`, and `cpu_count` are total: every process has an id, a running
+  program is always on one OS family and one CPU architecture, and a host
+  always presents at least one execution context. They never return `Result`
+  and never `null`, and `cpu_count` is never `0`.
+
 ## Failure model
 
 In the table, replace the `Total` row's first cell with:
@@ -26,9 +43,10 @@ In the table, replace the `Total` row's first cell with:
 
 After the table, add:
 
-Availability is a build-time property. A target without the `os` and `fs`
-capabilities does not provide the module; the total members are total on a
-target that provides it.
+Availability is a build-time property. `std::os` requires the union `{os, fs}`:
+a target without either capability does not provide the module, even for the
+members that use only one of the two. The total members are total on a target
+that provides it.
 
 ## Total members
 

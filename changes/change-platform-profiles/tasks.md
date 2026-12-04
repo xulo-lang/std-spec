@@ -8,6 +8,8 @@
       covers environment, cwd, pid, platform, arch, cpu_count, host_name,
       user_name, and exec_path; `fs` + `os` cover tmp_dir, home_dir, and
       chdir.
+- [ ] Confirm `std::os` requires the union `{os, fs}`; a target missing `fs`
+      provides no `std::os`, even for the `os`-only members.
 - [ ] Cross-check `modules/http.md`: `clock` is optional for the server `Date`
       header; a host without a clock omits it.
 - [ ] Confirm `signature-index.md` needs no change: no member or signature is

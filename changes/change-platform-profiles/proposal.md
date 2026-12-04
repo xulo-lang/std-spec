@@ -17,8 +17,8 @@ and the capability names (`clock`, `entropy`, `fs`, `io`, `net`, `os`,
   and the one pure member (`std::math::random`/`random_int`) to the capability
   it needs;
 - the rule that a host module is available only when its capabilities are
-  present, and the toolchain reports an unavailable module or member at build
-  time;
+  present, with `std::os` requiring the union `{os, fs}`, and the toolchain
+  reporting an unavailable module or member at build time;
 - the hostless surface: the pure modules, no host module, and entropy-gated
   random members per `modules/math.md`.
 
@@ -59,8 +59,8 @@ In scope:
 
 Out of scope:
 
-- per-member pure exceptions inside a host module (a future change may add
-  them; this one gates the module as a whole);
+- per-member gating of `std::os` (the module is gated as a whole, requiring the
+  union `{os, fs}`);
 - adding or removing a module or member;
 - the `entropy` seed details — `modules/math.md` owns them;
 - the toolchain error name and code — a toolchain follow-up (F8);

@@ -38,9 +38,11 @@ GC does not make it a host module.
 A host module is available only when all its required capabilities are
 present; its members are not separately promised. `std::time` and `std::os`
 are gated as whole modules: their total members are total on a target that
-provides the module's capabilities. A module chapter MAY, in a future change,
-name a pure member that remains available without the capability; this section
-does not define one.
+provides the module's capabilities. `std::os` requires the union `{os, fs}`:
+a target that misses either capability does not provide the module, even for
+the members that use only one of the two. A module chapter MAY, in a future
+change, name a pure member that remains available without the capability; this
+section does not define one.
 
 A target that supplies no capability for a module or member does not provide
 it. A **hostless** target provides the pure modules and no host module; a pure

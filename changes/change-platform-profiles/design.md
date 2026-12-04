@@ -29,10 +29,12 @@ The capability table assigns every `std::os` member:
 library module reaches directly.
 
 A host module is available only when all its required capabilities are
-present; `std::time` and `std::os` are gated as whole modules. A pure member of
-a host module is not separately promised; a future change may add a named
-exception. The total-member claims in `os.md` and `time.md` therefore hold on a
-target that provides the module's capabilities.
+present; `std::time` and `std::os` are gated as whole modules. `std::os`
+requires the union `{os, fs}`: a target that has `os` but not `fs` does not
+provide the module, even though `getenv`, `pid`, and the other identity members
+use only `os`. A pure member of a host module is not separately promised; a
+future change may add a named exception. The total-member claims in `os.md` and
+`time.md` therefore hold on a target that provides the module's capabilities.
 
 `std::http` optionally uses `clock`: a server writes a `Date` header from the
 host clock, and a host without a clock omits it. An optional capability does
@@ -89,6 +91,8 @@ ones. Rejected.
   `chdir`.
 - `std::time` and `std::os` are gated as whole modules; their `os.md`/`time.md`
   total claims hold on a target that provides the module's capabilities.
+- A target with `os` but no `fs` provides no `std::os`; that is the cost of the
+  uniform whole-module rule.
 - `std::http` optionally uses `clock`; a host without a clock omits `Date`.
 - §5.5 distinguishes portability from availability.
 - An unavailable module or member is a build-time toolchain error, not a
