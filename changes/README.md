@@ -103,6 +103,7 @@ never a version number or an implementation detail.
 
 | Change | Status | Summary |
 |--------|--------|---------|
+| [add-type-members-to-signature-manifest/](add-type-members-to-signature-manifest/proposal.md) | proposed | Adds `[[module.type]]`, `[[module.type.field]]`, and `[[module.type.member]]` for the eight built-in types, plus validator/`--emit` support; 136 module members and 8 types; no signature or chapter change. |
 
 ## Archived
 
