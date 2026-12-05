@@ -97,7 +97,13 @@ kernel = ">=0.1.0, <0.2.0"
 - validates the grammar above and that the lower bound is below the upper
   bound as a tuple;
 - reads the `kernel` cell of the § 2 compatibility table and fails when it does
-  not equal the manifest value;
+  not equal the manifest value. The cell is located **by the table header’s
+  `kernel` column name**, not by position or by taking the first code span in
+  the row: the same row contains the language-spec link and the reference
+  implementation’s commit, both in code spans.
+- the README fold and the cross-check land in the **same acceptance commit**;
+  the validator must not require the `kernel` column before the § 2 table has
+  been folded, or `main` would fail validation between the two edits;
 - `--emit` preserves the existing manifest’s `kernel` line when present and
   falls back to a script constant when writing a new manifest, so regenerating
   from the index cannot drop it.
@@ -107,7 +113,9 @@ kernel = ">=0.1.0, <0.2.0"
 ## Compatibility of this change
 
 The manifest format version moves from 1 to 2 in the same change, so the
-repository’s own manifest and the validator stay consistent. A consumer that
-pinned format 1 must accept 2 before the manifest bump lands; this is a
-**blocking** implementation task in `tasks.md`, not a later follow-up. No
-chapter text outside `README.md` § 1.4 and § 2 changes.
+repository’s own manifest and the validator stay consistent. Both readers that
+embed the manifest must accept 2 before the bump lands — `xulo-std-face` and
+`xulo-semantic` (its `src/lib.rs` reader and the `tests/std_face.rs` /
+`tests/std_manifest.rs` suites) — as must any other consumer that checks the
+format version. This is a **blocking** implementation task in `tasks.md`, not a
+later follow-up. No chapter text outside `README.md` § 1.4 and § 2 changes.
