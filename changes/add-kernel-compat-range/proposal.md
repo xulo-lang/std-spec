@@ -31,7 +31,7 @@ validator checks that the § 2 table and the manifest agree; a consumer reads
 the manifest, not the table. Neither copy can drift silently.
 
 The kernel version is the compiler release version (`xulo`’s workspace version,
-currently `0.1.0`; `xupm --version` reports it), not the language
+currently `0.1.0`; the first line of `xupm --version`), not the language
 specification version.
 
 ## Motivation

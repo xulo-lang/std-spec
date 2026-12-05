@@ -7,12 +7,14 @@ the following, in order. The manifest bump and the table cross-check are
 1. Fold the § 1.4 paragraph and the § 2 compatibility replacement from
    [`specs/README.md`](specs/README.md) into `README.md`, so the `kernel`
    column exists.
-2. **Blocking:** make every reader accept manifest format 2 **before** the
+2. **Blocking:** confirm every reader accepts manifest format 2 **before** the
    bump:
    - `xulo-std-face` (the shared manifest reader) and its tests;
-   - `xulo-semantic`’s embedded manifest reader (`src/lib.rs`, the
-     `STD_MANIFEST` tables) and the `tests/std_face.rs` and
-     `tests/std_manifest.rs` suites;
+   - `xulo-semantic`’s embedded reader (`src/lib.rs`) and the
+     `tests/std_face.rs` / `tests/std_manifest.rs` suites. The reader is
+     line-based and ignores top-level keys before the first `[[module]]`, so no
+     code change is expected — run the suites to confirm; change code only if
+     the confirmation fails;
    - `tools/check-signature-manifest.py` (below);
    - any other consumer that validates the format version.
 3. In the same commit as the fold, add `kernel = ">=0.1.0, <0.2.0"` to

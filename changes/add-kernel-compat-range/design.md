@@ -68,7 +68,7 @@ kernel = ">=0.1.0, <0.2.0"
 - **Kernel version**: the version of the compiler release that provides the
   language, runtime, and compile-time services. It is not the language
   specification version and not the std version. It is the `xulo` workspace
-  version (`0.1.0` today); `xupm --version` reports it.
+  version (`0.1.0` today; the first line of `xupm --version`).
 - **Range**: inclusive lower bound, exclusive upper bound, compared as a
   `(MAJOR, MINOR, PATCH)` tuple — never as strings (`0.10.0` is greater than
   `0.9.0`).
@@ -117,5 +117,7 @@ repository’s own manifest and the validator stay consistent. Both readers that
 embed the manifest must accept 2 before the bump lands — `xulo-std-face` and
 `xulo-semantic` (its `src/lib.rs` reader and the `tests/std_face.rs` /
 `tests/std_manifest.rs` suites) — as must any other consumer that checks the
-format version. This is a **blocking** implementation task in `tasks.md`, not a
-later follow-up. No chapter text outside `README.md` § 1.4 and § 2 changes.
+format version. The `xulo-semantic` reader is line-based and ignores top-level
+keys before the first module, so it is expected to pass unchanged; the
+blocking task is to confirm that, not to edit it. No chapter text outside
+`README.md` § 1.4 and § 2 changes.
