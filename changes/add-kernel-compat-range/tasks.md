@@ -1,17 +1,26 @@
 # Tasks: Add Kernel Compatibility Range
 
 An acceptance folds the `specs/README.md` deltas into `README.md` and applies
-the following, in order.
+the following, in order. The manifest bump is **blocked** until the consumers
+accept format 2.
 
 - [ ] Fold the § 1.4 paragraph and the § 2 compatibility replacement from
       [`specs/README.md`](specs/README.md) into `README.md`.
+- [ ] **Blocking:** make every reader accept manifest format 2 before the bump:
+      - `xulo-std-face` (the checker/`xupm` manifest reader) and its tests;
+      - `tools/check-signature-manifest.py` (below);
+      - any other consumer that validates the format version.
 - [ ] Add `kernel = ">=0.1.0, <0.2.0"` to `signature-manifest.toml` and bump
       its first line to `version = 2`.
 - [ ] Update `tools/check-signature-manifest.py`:
+      - `parse_manifest` accepts `kernel` before the first `[[module]]` and
+        stores it (today any top-level key other than `version` is an error);
       - require manifest `version = 2`;
-      - parse and validate the `kernel` range grammar (exactly `>=A.B.C, <D.E.F`,
-        lower below upper);
-      - write both lines from `--emit`.
+      - validate the range grammar (`>=A.B.C, <D.E.F`), comparing the bounds as
+        a `(MAJOR, MINOR, PATCH)` tuple and requiring lower < upper;
+      - cross-check the `kernel` cell of the § 2 table against the manifest;
+      - `--emit` preserves the existing `kernel` line when present and uses a
+        script constant otherwise.
 - [ ] Leave `signature-index.md` unchanged (members only).
 - [ ] Move this directory to `changes/archive/` and drop its index row.
 
@@ -20,5 +29,6 @@ the following, in order.
 - [ ] `xulo-std-face` exposes the manifest’s `kernel` range.
 - [ ] `xupm` reports a toolchain error when the compiler/kernel version is
       outside the range; it does not introduce a language diagnostic.
+- [ ] Update the `std-spec` submodule pin in `xulo` after acceptance.
 - [ ] The compiler release keeps fixing one default std line (already done:
       `STD_LINE`/`STD_VERSION`).

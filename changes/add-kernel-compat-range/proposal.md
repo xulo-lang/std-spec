@@ -21,13 +21,18 @@ and states the rule in `README.md` § 2:
 
 - every std version declares the kernel range it supports;
 - the toolchain accepts a std version only when the kernel version satisfies
-  the range, and otherwise reports a toolchain error;
+  that version's own range, and otherwise reports a toolchain error;
 - a program resolves one std compatibility line — versions from incompatible
   lines are never mixed.
 
-The range lives in the manifest, not in a chapter table, so it is a single
-source the checker and the package manager can read. `signature-index.md` is
-unchanged: it indexes members, not compatibility.
+**Single source.** § 2 remains the normative statement (chapters govern). The
+manifest carries the same range as machine-readable metadata, and the
+validator checks that the § 2 table and the manifest agree; a consumer reads
+the manifest, not the table. Neither copy can drift silently.
+
+The kernel version is the compiler release version (`xulo`’s workspace version,
+currently `0.1.0`; `xupm --version` reports it), not the language
+specification version.
 
 ## Motivation
 
@@ -40,8 +45,7 @@ answer without a compiler release.
 
 The compatibility table in § 2 is also stale: it still writes the language
 specification as `0.1.x`, while the implementation repository and the
-layering decision are on `spec 0.2.0`. Making the compatibility statement
-normative and machine-readable is the moment to correct it.
+layering decision are on `spec 0.2.0`.
 
 ## Scope
 
@@ -50,8 +54,9 @@ normative and machine-readable is the moment to correct it.
 - a top-level `kernel` field in `signature-manifest.toml`;
 - manifest format version `2` (the validator requires it; `--emit` writes it);
 - the compatibility rule and the corrected table in `README.md` § 2;
-- a sentence in § 1.4 that the manifest carries the kernel range;
-- validator support for the range grammar and its error message.
+- a § 1.4 note that the manifest mirrors the § 2 range;
+- validator support: parse the field, require format 2, validate the range
+  grammar, and cross-check the § 2 table against the manifest.
 
 **Out of scope**
 
@@ -69,7 +74,8 @@ versions or the kernel version axis.
 
 The change depends on the layering decision (`xulo/docs/stdlib-layering.md`
 § 5.2–§ 5.5), which fixes “one std line per program” and leaves version
-errors to `xupm`.
+errors to `xupm`. It is the separate `std-spec` change the decision’s baseline
+note calls for (the § 2 compatibility table update).
 
 ## Deltas
 
