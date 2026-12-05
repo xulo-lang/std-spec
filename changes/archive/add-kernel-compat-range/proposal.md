@@ -1,6 +1,6 @@
 # Add Kernel Compatibility Range
 
-**Status:** proposed · **Date:** 2026-12-05 · **Affects:**
+**Status:** accepted · **Date:** 2026-12-05 · **Affects:**
 `README.md`, `signature-manifest.toml`, `tools/check-signature-manifest.py`,
 `changes/README.md`
 

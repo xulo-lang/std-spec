@@ -24,6 +24,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 INDEX = ROOT / "signature-index.md"
 MANIFEST = ROOT / "signature-manifest.toml"
+README = ROOT / "README.md"
+
+# The compatibility metadata `--emit` writes when no existing manifest can be
+# read. The chapter's § 2 table is the normative copy; the validator checks
+# that the manifest matches it.
+DEFAULT_KERNEL_RANGE = ">=0.1.0, <0.2.0"
+KERNEL_RANGE_RE = re.compile(r"^>=(\d+)\.(\d+)\.(\d+), <(\d+)\.(\d+)\.(\d+)$")
 
 # Keep in sync with modules/README.md § 1.1. A later change can parse the
 # chapter instead of duplicating the table.
@@ -325,8 +332,9 @@ def parse_value(value: str):
         return value
 
 
-def parse_manifest(text: str) -> tuple[int | None, list[dict]]:
+def parse_manifest(text: str) -> tuple[int | None, str | None, list[dict]]:
     version = None
+    kernel = None
     modules: list[dict] = []
     module = None
     member = None
@@ -394,13 +402,23 @@ def parse_manifest(text: str) -> tuple[int | None, list[dict]]:
             module[key] = parsed
         elif key == "version":
             version = parsed
+        elif key == "kernel":
+            kernel = parsed
         else:
             raise ValueError(f"top-level key before a module: {key!r}")
-    return version, modules
+    return version, kernel, modules
 
 
 def emit(entries: dict[tuple[str, str], dict], types: dict[tuple[str, str], dict]) -> str:
-    lines = ["version = 1", ""]
+    kernel = DEFAULT_KERNEL_RANGE
+    if MANIFEST.exists():
+        try:
+            _, existing, _ = parse_manifest(MANIFEST.read_text(encoding="utf-8"))
+            if existing:
+                kernel = existing
+        except ValueError:
+            pass
+    lines = ["version = 2", f"kernel = {json.dumps(kernel)}", ""]
     for module in MODULE_ORDER:
         profile, caps, optional_caps = MODULE_META[module]
         lines += ["[[module]]", f"name = {json.dumps(module)}", f"profile = {json.dumps(profile)}"]
@@ -469,16 +487,67 @@ def norm_type(value: str) -> str:
     return re.sub(r"\s+", " ", value.strip())
 
 
+def parse_kernel_range(
+    text: str,
+) -> tuple[tuple[int, int, int], tuple[int, int, int]] | None:
+    match = KERNEL_RANGE_RE.match(text)
+    if match is None:
+        return None
+    numbers = tuple(int(part) for part in match.groups())
+    return numbers[:3], numbers[3:]
+
+
+def readme_kernel_range() -> str | None:
+    """The `kernel` cell of the README §2 compatibility table, or None.
+
+    The column is found by its header name, not by position or by taking the
+    row's first code span: the same row also carries the language-spec link
+    and the reference implementation's commit in code spans.
+    """
+    rows: list[list[str]] = []
+    for raw in README.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if line.startswith("|"):
+            rows.append([cell.strip() for cell in line.strip("|").split("|")])
+    for index, cells in enumerate(rows):
+        if "std spec" not in cells or "kernel" not in cells:
+            continue
+        column = cells.index("kernel")
+        for data in rows[index + 1 :]:
+            if all(set(cell) <= set("-: ") for cell in data):
+                continue  # the header separator row
+            if len(data) > column and data[column]:
+                return data[column].strip("` ").strip()
+    return None
+
+
 def validate(
     entries: dict[tuple[str, str], dict],
     types: dict[tuple[str, str], dict],
 ) -> list[str]:
     if not MANIFEST.exists():
         return [f"{MANIFEST.name} does not exist; run with --emit first"]
-    version, modules = parse_manifest(MANIFEST.read_text(encoding="utf-8"))
+    version, kernel, modules = parse_manifest(MANIFEST.read_text(encoding="utf-8"))
     problems: list[str] = []
-    if version != 1:
-        problems.append(f"manifest version is {version!r}, expected 1")
+    if version != 2:
+        problems.append(f"manifest version is {version!r}, expected 2")
+    if not isinstance(kernel, str) or not kernel:
+        problems.append("manifest kernel range is missing")
+    else:
+        parsed = parse_kernel_range(kernel)
+        if parsed is None:
+            problems.append(f"manifest kernel range is malformed: {kernel!r}")
+        elif parsed[0] >= parsed[1]:
+            problems.append(f"manifest kernel range has no width: {kernel!r}")
+        readme = readme_kernel_range()
+        if readme is None:
+            problems.append(
+                "README §2 compatibility table is missing the `kernel` column"
+            )
+        elif readme != kernel:
+            problems.append(
+                f"README kernel {readme!r} != manifest kernel {kernel!r}"
+            )
 
     seen_modules = set()
     seen_members: set[tuple[str, str]] = set()

@@ -103,7 +103,6 @@ never a version number or an implementation detail.
 
 | Change | Status | Summary |
 |--------|--------|---------|
-| [add-kernel-compat-range/](add-kernel-compat-range/proposal.md) | proposed | Adds a top-level `kernel = ">=A.B.C, <D.E.F"` range to the signature manifest (format v2), states the rule in `README.md` § 2 with a § 1.4 mirror note, and extends the validator to parse the field and cross-check the table; no member, signature, or language change. |
 
 ## Archived
 
@@ -112,6 +111,7 @@ Accepted and rejected changes leave the index above and are kept in
 
 | Change | Status | Summary |
 |--------|--------|---------|
+| [archive/add-kernel-compat-range/](archive/add-kernel-compat-range/proposal.md) | accepted | Declares the kernel compatibility range in `README.md` § 2 (corrected to language spec 0.2.x), mirrors it as `kernel = ">=0.1.0, <0.2.0"` in the manifest (format 2), and extends the validator to parse, cross-check, and preserve it; no member, signature, or language change. |
 | [archive/add-type-members-to-signature-manifest/](archive/add-type-members-to-signature-manifest/proposal.md) | accepted | Adds `[[module.type]]`, `[[module.type.field]]`, and `[[module.type.member]]` for the eight built-in types, plus validator/`--emit` support; 136 module members and 8 types; no signature or chapter change. |
 | [archive/change-reserved-std-root/](archive/change-reserved-std-root/proposal.md) | accepted | `std` cannot be shadowed: a manifest path name `std`, a root-level `mod std`, and a `use` binding named `std` are rejected, so the resolver always falls through to the built-in tree; the `math`/`json`/`net` shadowing rule is unchanged; §2.4 and the §2.5 lead-in of `modules/README.md` are updated. |
 | [archive/add-signature-manifest/](archive/add-signature-manifest/proposal.md) | accepted | Adds `signature-manifest.toml` as the machine-readable member surface and a validation script; covers all thirteen modules' constants and functions with module-level capabilities for host modules and a member-level `entropy` gate (type members deferred); adds §1.4, the document-map row, and the index note; no member, signature, or checker change. |
