@@ -103,6 +103,7 @@ never a version number or an implementation detail.
 
 | Change | Status | Summary |
 |--------|--------|---------|
+| [add-kernel-compat-range/](add-kernel-compat-range/proposal.md) | proposed | Adds a top-level `kernel = ">=A.B.C, <D.E.F"` range to the signature manifest (format v2), states the compatibility rule and corrected table in `README.md` § 2 and a § 1.4 note, and extends the validator; no member, signature, or language change. |
 
 ## Archived
 
